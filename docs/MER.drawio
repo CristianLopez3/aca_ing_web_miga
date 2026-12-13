@@ -1,0 +1,175 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T17:15:00.000Z" agent="Antigravity" version="24.7.0" type="device">
+  <diagram id="mer-miga-madre" name="MER - Miga Madre Panaderia">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="MER — Miga Madre Panadería (PostgreSQL 16 · 6 Tablas)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=22;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="620" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Table: usuarios -->
+        <mxCell id="tbl_usuarios" value="usuarios" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1b2a6b;fontColor=#f4f2ec;strokeColor=#1b2a6b;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="280" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="u_1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="tbl_usuarios">
+          <mxGeometry y="30" width="280" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="u_2" value="     nombre : VARCHAR(100) NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_usuarios">
+          <mxGeometry y="58" width="280" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="u_3" value="UQ  correo : VARCHAR(150) NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_usuarios">
+          <mxGeometry y="86" width="280" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="u_4" value="     contrasena : VARCHAR(255) NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_usuarios">
+          <mxGeometry y="114" width="280" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="u_5" value="     rol : VARCHAR(10) ['cliente'|'admin']" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_usuarios">
+          <mxGeometry y="142" width="280" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Table: reservas -->
+        <mxCell id="tbl_reservas" value="reservas" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1b2a6b;fontColor=#f4f2ec;strokeColor=#1b2a6b;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="90" width="320" height="226" as="geometry" />
+        </mxCell>
+        <mxCell id="r_1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="30" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r_2" value="FK  usuario_id : INTEGER -> usuarios(id)" style="text;strokeColor=none;fillColor=#fff8ec;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#b85f0c;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="58" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r_3" value="     fecha : DATE NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="86" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r_4" value="     hora : TIME NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="114" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r_5" value="     num_personas : INTEGER [1..10]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="142" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r_6" value="     estado : VARCHAR(15) [pend.|conf.|canc.]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="170" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="r_7" value="     notas : TEXT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_reservas">
+          <mxGeometry y="198" width="320" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Table: horarios -->
+        <mxCell id="tbl_horarios" value="horarios (referencia sin FK)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#b85f0c;fontColor=#ffffff;strokeColor=#b85f0c;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="90" width="320" height="198" as="geometry" />
+        </mxCell>
+        <mxCell id="h_1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="tbl_horarios">
+          <mxGeometry y="30" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h_2" value="UQ  dia_semana : INTEGER [0=Dom..6=Sab]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_horarios">
+          <mxGeometry y="58" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h_3" value="     hora_apertura : TIME NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_horarios">
+          <mxGeometry y="86" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h_4" value="     hora_cierre : TIME (> apertura)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_horarios">
+          <mxGeometry y="114" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h_5" value="     cupo_por_franja : INTEGER (> 0)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_horarios">
+          <mxGeometry y="142" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="h_6" value="     activo : BOOLEAN DEFAULT TRUE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_horarios">
+          <mxGeometry y="170" width="320" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Note for horarios -->
+        <mxCell id="note_horarios" value="Nota: horarios no tiene llave foránea directa.&#xa;El servicio de reservas consulta horarios por&#xa;dia_semana (0..6) para validar disponibilidad y cupo." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#ecd29a;strokeColor=#b85f0c;fontColor=#1b2a6b;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="315" width="320" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Table: pedidos -->
+        <mxCell id="tbl_pedidos" value="pedidos" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1b2a6b;fontColor=#f4f2ec;strokeColor=#1b2a6b;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="420" width="320" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p_1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="tbl_pedidos">
+          <mxGeometry y="30" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p_2" value="FK  usuario_id : INTEGER -> usuarios(id)" style="text;strokeColor=none;fillColor=#fff8ec;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#b85f0c;" vertex="1" parent="tbl_pedidos">
+          <mxGeometry y="58" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p_3" value="     fecha : TIMESTAMP DEFAULT NOW()" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_pedidos">
+          <mxGeometry y="86" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p_4" value="     estado : VARCHAR(15) [pend.|prep.|entr.|canc.]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_pedidos">
+          <mxGeometry y="114" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="p_5" value="     total : NUMERIC(10,2) DEFAULT 0" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_pedidos">
+          <mxGeometry y="142" width="320" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Table: detalle_pedido -->
+        <mxCell id="tbl_detalle" value="detalle_pedido" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1b2a6b;fontColor=#f4f2ec;strokeColor=#1b2a6b;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="420" width="340" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="d_1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="tbl_detalle">
+          <mxGeometry y="30" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="d_2" value="FK  pedido_id : INTEGER -> pedidos(id) CASCADE" style="text;strokeColor=none;fillColor=#fff8ec;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#b85f0c;" vertex="1" parent="tbl_detalle">
+          <mxGeometry y="58" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="d_3" value="FK  producto_id : INTEGER -> productos(id)" style="text;strokeColor=none;fillColor=#fff8ec;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontColor=#b85f0c;" vertex="1" parent="tbl_detalle">
+          <mxGeometry y="86" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="d_4" value="     cantidad : INTEGER (> 0)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_detalle">
+          <mxGeometry y="114" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="d_5" value="     precio_unitario : NUMERIC(10,2) NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_detalle">
+          <mxGeometry y="142" width="340" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Table: productos -->
+        <mxCell id="tbl_productos" value="productos" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#1b2a6b;fontColor=#f4f2ec;strokeColor=#1b2a6b;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="420" width="320" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;fontStyle=1;fontColor=#1b2a6b;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="30" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_2" value="     nombre : VARCHAR(100) NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="58" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_3" value="     descripcion : TEXT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="86" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_4" value="     precio : NUMERIC(10,2) (> 0)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="114" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_5" value="     stock : INTEGER (>= 0)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="142" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_6" value="     categoria : VARCHAR(50) NOT NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="170" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_7" value="     imagen_url : TEXT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="198" width="320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="pr_8" value="     disponible : BOOLEAN DEFAULT TRUE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=10;fontSize=12;" vertex="1" parent="tbl_productos">
+          <mxGeometry y="226" width="320" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships (Crow's Foot) -->
+        <mxCell id="rel_u_r" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;endArrow=ERmany;strokeColor=#1b2a6b;strokeWidth=2;fontColor=#1b2a6b;fontStyle=1;" edge="1" parent="1" source="tbl_usuarios" target="tbl_reservas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_u_p" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;endArrow=ERmany;strokeColor=#1b2a6b;strokeWidth=2;fontColor=#1b2a6b;fontStyle=1;" edge="1" parent="1" source="tbl_usuarios" target="tbl_pedidos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_p_d" value="1 : N (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;endArrow=ERmany;strokeColor=#1b2a6b;strokeWidth=2;fontColor=#1b2a6b;fontStyle=1;" edge="1" parent="1" source="tbl_pedidos" target="tbl_detalle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_pr_d" value="1 : N (RESTRICT)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;endArrow=ERmany;strokeColor=#1b2a6b;strokeWidth=2;fontColor=#1b2a6b;fontStyle=1;" edge="1" parent="1" source="tbl_productos" target="tbl_detalle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_h_r" value="consulta por dia_semana" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;strokeColor=#b85f0c;strokeWidth=2;fontColor=#b85f0c;" edge="1" parent="1" source="tbl_reservas" target="tbl_horarios">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
