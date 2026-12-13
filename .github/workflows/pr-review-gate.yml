@@ -58,71 +58,88 @@ jobs:
           const checks = [];
           const warnings = [];
 
-          // 1. Rama origen
+          // 1. Rama origen (bloqueante solo si es protegida/invalida; prefijo recomendado es WARN)
           const branchRes = validateBranchName(headRef);
           checks.push({
             name: `Rama origen (\`${headRef}\`)`,
-            ok: branchRes.ok,
-            detail: branchRes.ok ? 'Prefijo valido' : branchRes.reason,
+            status: !branchRes.ok ? 'FAIL' : branchRes.warning ? 'WARN' : 'PASS',
+            detail: !branchRes.ok
+              ? branchRes.reason
+              : branchRes.warning
+                ? branchRes.warning
+                : 'Prefijo recomendado valido',
           });
 
-          // 2. Titulo del PR
+          // 2. Titulo del PR (prefijo recomendado es WARN no bloqueante)
           const titleRes = validateCommitMessage(prTitle);
           checks.push({
             name: 'Titulo del PR',
-            ok: titleRes.ok,
-            detail: titleRes.ok ? 'Formato valido' : titleRes.reason,
+            status: !titleRes.ok ? 'FAIL' : titleRes.warning ? 'WARN' : 'PASS',
+            detail: !titleRes.ok
+              ? titleRes.reason
+              : titleRes.warning
+                ? titleRes.warning
+                : 'Formato recomendado valido',
           });
 
-          // 3. Issue vinculado (Closes #N)
+          // 3. Issue vinculado (Closes #N) — opcional (WARN no bloqueante)
           const issueRes = validatePrBodyHasIssue(prBody);
           checks.push({
-            name: 'Issue vinculado (`Closes #<numero>`)',
-            ok: issueRes.ok,
-            detail: issueRes.ok ? 'Referencia encontrada' : issueRes.reason,
+            name: 'Issue vinculado (`Closes #<numero>`, opcional)',
+            status: !issueRes.ok ? 'FAIL' : issueRes.warning ? 'WARN' : 'PASS',
+            detail: !issueRes.ok
+              ? issueRes.reason
+              : issueRes.warning
+                ? issueRes.warning
+                : 'Referencia encontrada',
           });
 
-          // 4. Mensajes de commits en el PR
+          // 4. Mensajes de commits en el PR (prefijo recomendado es WARN no bloqueante)
           const commitRaw = git(['log', '--format=%h %s', `${baseSha}..${headSha}`]);
           const commitLines = commitRaw ? commitRaw.split(/\r?\n/).filter(Boolean) : [];
-          const badCommits = [];
+          const emptyCommits = [];
+          const warnCommits = [];
           for (const line of commitLines) {
             const spaceIdx = line.indexOf(' ');
             const sha = line.slice(0, spaceIdx);
             const subject = line.slice(spaceIdx + 1);
             const res = validateCommitMessage(subject);
             if (!res.ok) {
-              badCommits.push(`\`${sha}\`: ${subject}`);
+              emptyCommits.push(`\`${sha}\`: ${subject}`);
+            } else if (res.warning) {
+              warnCommits.push(`\`${sha}\`: ${subject}`);
             }
           }
           checks.push({
             name: `Commits del PR (${commitLines.length})`,
-            ok: badCommits.length === 0,
+            status: emptyCommits.length > 0 ? 'FAIL' : warnCommits.length > 0 ? 'WARN' : 'PASS',
             detail:
-              badCommits.length === 0
-                ? 'Todos cumplen prefijo (feat/fix/docs/test/ci/chore)'
-                : `Commits sin prefijo valido: ${badCommits.join('; ')}`,
+              emptyCommits.length > 0
+                ? `Commits vacios: ${emptyCommits.join('; ')}`
+                : warnCommits.length > 0
+                  ? `Aviso (no bloqueante) — commits sin prefijo sugerido (feat/fix/docs/test/ci/chore): ${warnCommits.join('; ')}`
+                  : 'Todos siguen prefijo sugerido (feat/fix/docs/test/ci/chore)',
           });
 
-          // 5. Archivos prohibidos
+          // 5. Archivos prohibidos — bloqueante
           const filesRaw = git(['diff', '--name-only', `${baseSha}...${headSha}`]);
           const changedFiles = filesRaw ? filesRaw.split(/\r?\n/).filter(Boolean) : [];
           const prohibited = findProhibitedFiles(changedFiles);
           checks.push({
             name: 'Archivos prohibidos (.env, *.pem, *.key, node_modules)',
-            ok: prohibited.length === 0,
+            status: prohibited.length === 0 ? 'PASS' : 'FAIL',
             detail:
               prohibited.length === 0
                 ? 'Ninguno detectado'
                 : prohibited.map((p) => `\`${p.file}\` (${p.rule})`).join('; '),
           });
 
-          // 6. Escaneo basico de secretos en diff
+          // 6. Escaneo basico de secretos en diff — bloqueante
           const diffText = git(['diff', '-U0', `${baseSha}...${headSha}`]);
           const secrets = scanDiffForSecrets(diffText);
           checks.push({
             name: 'Escaneo de secretos en diff',
-            ok: secrets.length === 0,
+            status: secrets.length === 0 ? 'PASS' : 'FAIL',
             detail:
               secrets.length === 0
                 ? 'Sin patrones de secretos detectados'
@@ -147,14 +164,21 @@ jobs:
             );
           }
 
-          const failed = checks.some((c) => !c.ok);
+          const failed = checks.some((c) => c.status === 'FAIL');
+          const hasWarnings = checks.some((c) => c.status === 'WARN');
           const rows = checks
-            .map((c) => `| ${c.ok ? 'PASS' : 'FAIL'} | ${c.name} | ${c.detail} |`)
+            .map((c) => `| ${c.status} | ${c.name} | ${c.detail} |`)
             .join('\n');
+
+          const headerState = failed
+            ? 'Requiere correcciones'
+            : hasWarnings
+              ? 'Listo para revision humana (con avisos no bloqueantes)'
+              : 'Listo para revision humana';
 
           const md = [
             '<!-- aca-code-review-gate -->',
-            `## Code Review Gate — ${failed ? 'Requiere correcciones' : 'Listo para revision humana'}`,
+            `## Code Review Gate — ${headerState}`,
             '',
             '| Estado | Regla del Plan ACA | Detalle |',
             '| --- | --- | --- |',

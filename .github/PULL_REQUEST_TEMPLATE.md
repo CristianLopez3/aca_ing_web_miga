@@ -1,5 +1,5 @@
-## Issue vinculado (Obligatorio)
-Closes #<numero-del-issue>
+## Issue vinculado (Opcional)
+<!-- Si este PR cierra un issue del tablero, escribe: Closes #<numero-del-issue> -->
 
 ## Resumen de cambios
 - 
@@ -14,8 +14,8 @@ Closes #<numero-del-issue>
 - [ ] Documentación (`docs/` / `README.md`)
 
 ## Checklist del autor (antes de pedir revisión)
-- [ ] La rama usa prefijo válido (`feat/`, `fix/`, `docs/`, `ci/`, `deploy/`), no `main`.
-- [ ] Los commits usan prefijos claros (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`) y mi cuenta GitHub está asociada.
+- [ ] Trabajé en una rama distinta de `main` (recomendado: `feat/`, `fix/`, `docs/`, `ci/`, `deploy/`).
+- [ ] Mis commits tienen mensajes claros y mi cuenta GitHub está asociada (recomendado: `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`).
 - [ ] No se suben archivos `.env`, `*.pem`, `*.key`, `node_modules/` ni contraseñas/llaves reales.
 - [ ] Cumple el contrato técnico inmutable (`{ error, mensaje }`, códigos HTTP, campos exactos, zona horaria `America/Bogota`).
 - [ ] Pruebas locales ejecutadas (`npm test` / `npm run build` / Bruno según corresponda).

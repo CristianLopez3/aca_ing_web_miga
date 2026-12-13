@@ -6,10 +6,10 @@ Referencia normativa basada en [Plan_ACA_Ingenieria_Web_Equipo_Detallado.md](../
 
 ## 1. Reglas de Git, PRs y Cuotas del Equipo
 
-- **Rama protegida:** Nadie hace commit, push ni merge directo a `main`. Todo cambio entra por Pull Request.
-- **Prefijos de rama válidos:** `feat/`, `fix/`, `docs/`, `ci/`, `deploy/` (en minúsculas, ej. `feat/crud-productos`).
-- **Prefijos de commit válidos:** `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:` (más `Merge branch ...` cuando se resuelven conflictos del Paso G).
-- **Vínculo a issue obligatorio en el PR:** incluir `Closes #<número>` (o `Fixes #N` / `Resolves #N`) en la descripción del PR.
+- **Rama protegida (bloqueante):** Nadie hace commit, push ni merge directo a `main`. Todo cambio entra por Pull Request.
+- **Prefijos de rama (`feat/`, `fix/`, `docs/`, `ci/`, `deploy/`):** **Regla obligatoria para agentes IA** (ver `AGENTS.md`); para humanos es una recomendación que emite `WARNING` no bloqueante en hooks y PR gate.
+- **Prefijos de commit (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`):** **Regla obligatoria para agentes IA**; para humanos es una recomendación (`WARNING` no bloqueante) siempre que el mensaje no esté vacío.
+- **Vínculo a issue en el PR (opcional):** se recomienda incluir `Closes #<número>` (o `Fixes #N` / `Resolves #N`) cuando el cambio corresponda a un issue del tablero; si no está presente, `pr-review-gate.yml` emite solo un `WARN` no bloqueante.
 - **Aprobación obligatoria:** mínimo **1 `Approve`** de otro integrante antes de hacer merge (meta de revisión: **< 10 minutos**; PRs pequeños cada **45–60 minutos**).
 - **Cuota mínima por integrante (10% trabajo colaborativo):**
   - Mínimo **8 commits** con su propia cuenta (`user.name` + `user.email` asociado a GitHub).

@@ -115,13 +115,13 @@ export function validateBranchName(branch) {
   if (PROTECTED_BRANCHES.has(branch)) {
     return {
       ok: false,
-      reason: `Prohibido trabajar o subir cambios directos en '${branch}'. Crea una rama (feat/, fix/, docs/, ci/, deploy/) y abre un Pull Request (Plan ACA §4).`,
+      reason: `Prohibido trabajar o subir cambios directos en '${branch}'. Crea una rama (ej: feat/, fix/, docs/, ci/, deploy/) y abre un Pull Request (Plan ACA §4).`,
     };
   }
   if (!BRANCH_REGEX.test(branch)) {
     return {
-      ok: false,
-      reason: `Nombre de rama inválido '${branch}'. Debe usar minúsculas y prefijo permitido: feat/, fix/, docs/, ci/ o deploy/ (ej: feat/crud-productos).`,
+      ok: true,
+      warning: `Nombre de rama recomendado: '${branch}' no sigue el patrón sugerido (minúsculas con prefijo feat/, fix/, docs/, ci/ o deploy/, ej: feat/crud-productos). Se permite continuar.`,
     };
   }
   return { ok: true };
@@ -131,7 +131,7 @@ export function validateCommitMessage(message) {
   if (!message || typeof message !== 'string') {
     return {
       ok: false,
-      reason: 'Mensaje de commit vacío. Usa un prefijo permitido: feat:, fix:, docs:, test:, ci: o chore:.',
+      reason: 'Mensaje de commit vacío. Escribe una descripción breve de los cambios.',
     };
   }
 
@@ -143,7 +143,7 @@ export function validateCommitMessage(message) {
   if (!firstLine) {
     return {
       ok: false,
-      reason: 'Mensaje de commit sin contenido válido. Usa un prefijo permitido: feat:, fix:, docs:, test:, ci: o chore:.',
+      reason: 'Mensaje de commit sin contenido válido. Escribe una descripción breve de los cambios.',
     };
   }
 
@@ -153,8 +153,8 @@ export function validateCommitMessage(message) {
 
   if (!COMMIT_REGEX.test(firstLine)) {
     return {
-      ok: false,
-      reason: `Mensaje de commit inválido: '${firstLine}'. Debe iniciar con feat:, fix:, docs:, test:, ci: o chore: seguido de una descripción clara (ej: feat: agrega endpoint de productos).`,
+      ok: true,
+      warning: `Formato de commit recomendado: '${firstLine}' no usa prefijo sugerido (feat:, fix:, docs:, test:, ci: o chore:, ej: feat: agrega endpoint de productos). Se permite continuar.`,
     };
   }
 
@@ -262,8 +262,8 @@ export function scanDiffForSecrets(diffText) {
 export function validatePrBodyHasIssue(body) {
   if (!body || !PR_ISSUE_REGEX.test(body)) {
     return {
-      ok: false,
-      reason: 'La descripción del Pull Request debe incluir un enlace a issue (ej: Closes #7).',
+      ok: true,
+      warning: 'Sin issue vinculado (opcional). Si este PR cierra un issue, agrega `Closes #<numero>` en la descripción.',
     };
   }
   return { ok: true };

@@ -23,6 +23,10 @@ function fail(message) {
   process.exit(1);
 }
 
+function warn(message) {
+  console.warn(`\n[ACA Code Review Guard] WARNING (no bloqueante):\n${message}\n`);
+}
+
 function readStdinSync() {
   try {
     return fs.readFileSync(0, 'utf8');
@@ -36,6 +40,9 @@ function handlePreCommit(cwd) {
   const branchCheck = validateBranchName(branch);
   if (!branchCheck.ok) {
     fail(branchCheck.reason);
+  }
+  if (branchCheck.warning) {
+    warn(branchCheck.warning);
   }
 
   const identity = getGitIdentity(cwd);
@@ -75,6 +82,9 @@ function handleCommitMsg(msgFilePath) {
   if (!check.ok) {
     fail(check.reason);
   }
+  if (check.warning) {
+    warn(check.warning);
+  }
 }
 
 function handlePrePush(cwd, remoteName = 'origin') {
@@ -84,6 +94,9 @@ function handlePrePush(cwd, remoteName = 'origin') {
   const branchCheck = validateBranchName(branch);
   if (!branchCheck.ok) {
     fail(branchCheck.reason);
+  }
+  if (branchCheck.warning) {
+    warn(branchCheck.warning);
   }
 
   const updates = stdin
@@ -128,14 +141,22 @@ function handlePrePush(cwd, remoteName = 'origin') {
 
     const commitSubjects = runGit(['log', '--format=%s', range], cwd);
     if (commitSubjects) {
+      const commitWarnings = [];
       for (const subject of commitSubjects.split(/\r?\n/).filter(Boolean)) {
         const msgCheck = validateCommitMessage(subject);
         if (!msgCheck.ok) {
-          fail(
-            `Uno de los commits a subir no cumple el formato del Plan ACA:\n  ${msgCheck.reason}\n` +
-              'Corrige el mensaje antes de hacer push (ej: git commit --amend).',
-          );
+          fail(msgCheck.reason);
         }
+        if (msgCheck.warning) {
+          commitWarnings.push(`  - ${subject}`);
+        }
+      }
+      if (commitWarnings.length > 0) {
+        warn(
+          'Algunos commits a subir no siguen el prefijo recomendado (feat:, fix:, docs:, test:, ci:, chore:):\n' +
+            commitWarnings.join('\n') +
+            '\nSe permite continuar con el push.',
+        );
       }
     }
   }
@@ -150,8 +171,8 @@ function handlePrePush(cwd, remoteName = 'origin') {
   if (prUrl) {
     console.log(`  -> URL directa PR: ${prUrl}`);
   }
-  console.log('  1. Escribe un titulo claro (ej: feat: descripcion corta).');
-  console.log('  2. En la descripcion incluye: Closes #<numero-del-issue>');
+  console.log('  1. Escribe un titulo claro (recomendado: feat: descripcion corta).');
+  console.log('  2. Si aplica a un issue, incluye en la descripcion: Closes #<numero-del-issue> (opcional).');
   console.log('  3. Asigna 1 Reviewer del equipo (meta: revisar en < 10 min).');
   console.log('  4. Espera minimo 1 Approve y checks en verde antes del merge.');
   console.log('==============================================================\n');
