@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Miga Madre Panadería</title>
+    <meta name="claude:search"
+        content="Sitio web de una panadería y café de barrio de ejemplo llamada Miga Madre. Abre con una animación a pantalla completa que viaja por dentro de la miga de un pan y luego muestra la carta filtrable por categoría, búsqueda y opción vegana, el horario con estado abierto o cerrado, y un mapa ilustrado de cómo llegar. Diseño adaptable a celular, tonos harina, azul cobalto y corteza tostada. Landing page de negocio local, cafetería, bakery.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Plan: lino de panadero. Fondo harina, tinta azul cobalto, un solo acento de corteza tostada.
+   Carta como tablero con puntos guía; el atrevimiento vive en el viaje de entrada por la miga. */
+        :root {
+            --flour: #f4f2ec;
+            --paper: #fff;
+            --ink: #1b2a6b;
+            --soft: #56608a;
+            --crust: #b85f0c;
+            --line: #d3d5e2;
+            --crumb: #ecd29a;
+            --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+            --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --mono: "DM Mono", ui-monospace, Menlo, monospace
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --flour: #12162b;
+                --paper: #1a2040;
+                --ink: #eef0fa;
+                --soft: #a5acce;
+                --crust: #f0a04a;
+                --line: #2f3663;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --flour: #12162b;
+            --paper: #1a2040;
+            --ink: #eef0fa;
+            --soft: #a5acce;
+            --crust: #f0a04a;
+            --line: #2f3663;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--flour);
+            color: var(--ink);
+            font: 400 17px/1.55 var(--body);
+            -webkit-font-smoothing: antialiased
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--display);
+            font-stretch: 80%;
+            line-height: .98;
+            margin: 0;
+            text-wrap: balance;
+            letter-spacing: -.01em
+        }
+
+        a {
+            color: inherit
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--crust);
+            outline-offset: 3px
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 clamp(16px, 4vw, 40px)
+        }
+
+        .eyebrow {
+            font: 500 12.5px/1 var(--mono);
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--soft)
+        }
+
+        section {
+            padding: clamp(56px, 9vw, 110px) 0
+        }
+
+        h2 {
+            font-size: clamp(38px, 6.4vw, 76px);
+            font-weight: 800
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============ VIAJE DE ENTRADA (lo activa el script) ============ -->
+    <style>
+        #viaje {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            background: #6e3f17;
+            color: #fff6e2;
+            transition: opacity .7s ease
+        }
+
+        #viaje.on {
+            display: block
+        }
+
+        #viaje.fuera {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        #viaje canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block
+        }
+
+        .viaje-ui {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 28px clamp(16px, 5vw, 56px) max(28px, env(safe-area-inset-bottom));
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            background: linear-gradient(transparent, rgba(60, 30, 8, .72));
+            text-shadow: 0 1px 10px rgba(50, 24, 4, .7)
+        }
+
+        .viaje-ui b {
+            display: block;
+            font: 800 clamp(34px, 7vw, 72px)/.95 var(--display);
+            font-stretch: 78%
+        }
+
+        .viaje-ui span {
+            font: 500 13px/1.3 var(--mono);
+            letter-spacing: .12em;
+            text-transform: uppercase
+        }
+
+        #viajeTemp {
+            font: 500 clamp(26px, 5vw, 48px)/1 var(--mono);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            white-space: nowrap
+        }
+
+        #viajeBarra {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 5px;
+            width: 0;
+            background: #fff6e2
+        }
+
+        #viajeSaltar {
+            position: absolute;
+            top: max(16px, env(safe-area-inset-top));
+            right: 16px;
+            font: 500 13px var(--mono);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #fff6e2;
+            background: rgba(60, 30, 8, .55);
+            border: 1px solid rgba(255, 246, 226, .5);
+            border-radius: 99px;
+            padding: 10px 16px;
+            cursor: pointer
+        }
+
+        body.bloqueado {
+            overflow: hidden
+        }
+    </style>
+    <div id="viaje" role="status" aria-label="Cargando Miga Madre">
+        <canvas id="viajeCanvas"></canvas>
+        <button id="viajeSaltar" type="button">Saltar</button>
+        <div class="viaje-ui">
+            <div><span id="viajeEtapa">Entrando a la miga</span><b>Miga Madre</b></div>
+            <div id="viajeTemp">24 °C</div>
+        </div>
+        <div id="viajeBarra"></div>
+    </div>
+
+    <!-- ============ NAV ============ -->
+    <style>
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: color-mix(in srgb, var(--flour) 88%, transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-height: 62px;
+            flex-wrap: wrap;
+            padding-top: 8px;
+            padding-bottom: 8px
+        }
+
+        .logo {
+            font: 800 24px/1 var(--display);
+            font-stretch: 78%;
+            text-decoration: none;
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .logo i {
+            width: 22px;
+            height: 22px;
+            border-radius: 50% 50% 46% 46%;
+            background: var(--crust);
+            box-shadow: inset 0 0 0 5px var(--crumb)
+        }
+
+        .nav nav {
+            display: flex;
+            gap: 4px
+        }
+
+        .nav nav a {
+            font-weight: 500;
+            font-size: 15px;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 99px
+        }
+
+        .nav nav a:hover {
+            background: var(--line)
+        }
+
+        .estado {
+            font: 500 13px/1.2 var(--mono);
+            padding: 8px 12px;
+            border-radius: 99px;
+            border: 1.5px solid var(--ink);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .estado::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--soft)
+        }
+
+        .estado.abierto {
+            background: var(--ink);
+            color: var(--flour)
+        }
+
+        .estado.abierto::before {
+            background: #6fe39a
+        }
+
+        @media (max-width:640px) {
+            .nav .estado {
+                order: 3;
+                width: 100%;
+                justify-content: center
+            }
+
+            .nav nav a {
+                padding: 8px 9px
+            }
+        }
+    </style>
+    <header class="nav">
+        <div class="wrap">
+            <a class="logo" href="#inicio"><i></i>Miga Madre</a>
+            <nav aria-label="Secciones"><a href="#carta">Carta</a><a href="#horario">Horario</a><a href="#llegar">Cómo
+                    llegar</a></nav>
+            <span class="estado" id="estadoNav">Mar a dom · desde 6:30 a. m.</span>
+        </div>
+    </header>
+
+    <!-- ============ HERO ============ -->
+    <style>
+        .hero {
+            padding: clamp(36px, 6vw, 72px) 0 0
+        }
+
+        .hero .wrap {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: clamp(24px, 5vw, 64px);
+            align-items: end
+        }
+
+        .hero h1 {
+            font-size: clamp(54px, 10.5vw, 138px);
+            font-weight: 800;
+            margin: 18px 0 22px
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: var(--crust)
+        }
+
+        .hero p {
+            max-width: 46ch;
+            color: var(--soft);
+            margin: 0 0 26px
+        }
+
+        .btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .btn {
+            font: 600 16px/1 var(--body);
+            padding: 15px 22px;
+            border-radius: 99px;
+            border: 1.5px solid var(--ink);
+            background: var(--ink);
+            color: var(--flour);
+            text-decoration: none;
+            cursor: pointer
+        }
+
+        .btn.sec {
+            background: transparent;
+            color: var(--ink)
+        }
+
+        .btn:hover {
+            transform: translateY(-2px)
+        }
+
+        .btn {
+            transition: transform .15s
+        }
+
+        .corte {
+            position: relative
+        }
+
+        .corte canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            aspect-ratio: 10/8;
+            border-radius: 46% 46% 8% 8%/60% 60% 8% 8%;
+            background: var(--crumb);
+            border: 10px solid #8a4b14
+        }
+
+        .corte figcaption {
+            font: 400 12.5px/1.4 var(--mono);
+            color: var(--soft);
+            margin-top: 10px
+        }
+
+        .horneada {
+            margin-top: clamp(32px, 5vw, 56px);
+            border-top: 1.5px solid var(--ink);
+            padding: 16px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 24px;
+            align-items: baseline;
+            font: 500 14px/1.4 var(--mono)
+        }
+
+        .horneada strong {
+            font: 800 22px/1 var(--display);
+            font-stretch: 80%
+        }
+
+        .lino {
+            height: 26px;
+            background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 14px, var(--ink) 14px 16px, transparent 16px 46px)
+        }
+
+        @media (max-width:820px) {
+            .hero .wrap {
+                grid-template-columns: 1fr
+            }
+
+            .corte {
+                max-width: 420px
+            }
+        }
+    </style>
+    <section class="hero" id="inicio">
+        <div class="wrap">
+            <div>
+                <span class="eyebrow">Panadería de masa madre y café · La Soledad, Bogotá</span>
+                <h1>Pan de 72 horas, café de <em>30 segundos.</em></h1>
+                <p>Fermentamos despacio y horneamos tres veces al día. Llega con la horneada y llévate el pan todavía
+                    crujiendo.</p>
+                <div class="btns">
+                    <a class="btn" href="#carta">Ver la carta</a>
+                    <button class="btn sec" id="repetir" type="button">Viajar por la miga otra vez</button>
+                </div>
+            </div>
+            <figure class="corte" style="margin:0">
+                <canvas id="corte" width="800" height="640" aria-label="Corte de una hogaza con sus alvéolos"></canvas>
+                <figcaption>Hogaza de la casa: 78 % de hidratación, corteza de 230 °C.</figcaption>
+            </figure>
+        </div>
+        <div class="wrap">
+            <div class="horneada"><strong>Próxima horneada</strong><span id="proxima">6:30 a. m. · 11:00 a. m. · 4:00 p.
+                    m.</span></div>
+        </div>
+        <div class="lino" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ CARTA ============ -->
+    <style>
+        .carta-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: end;
+            gap: 16px;
+            margin-bottom: 26px
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            align-items: center;
+            position: sticky;
+            top: 62px;
+            z-index: 10;
+            background: var(--flour);
+            padding: 12px 0;
+            border-bottom: 1.5px solid var(--ink)
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            min-width: 0;
+            flex: 1 1 320px;
+            padding: 2px
+        }
+
+        .chip {
+            flex: none;
+            font: 500 15px/1 var(--body);
+            padding: 10px 16px;
+            border-radius: 99px;
+            border: 1.5px solid var(--ink);
+            background: transparent;
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        .chip[aria-pressed="true"] {
+            background: var(--ink);
+            color: var(--flour)
+        }
+
+        .chip.vegano {
+            border-style: dashed
+        }
+
+        #buscar {
+            flex: 1 1 200px;
+            min-width: 0;
+            font: 400 16px var(--body);
+            padding: 10px 16px;
+            border-radius: 99px;
+            border: 1.5px solid var(--line);
+            background: var(--paper);
+            color: var(--ink)
+        }
+
+        #buscar::placeholder {
+            color: var(--soft)
+        }
+
+        #cuenta {
+            font: 400 13px var(--mono);
+            color: var(--soft);
+            margin: 14px 0 4px
+        }
+
+        .lista {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            columns: 2;
+            column-gap: clamp(28px, 5vw, 64px)
+        }
+
+        .lista li {
+            break-inside: avoid;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .fila {
+            display: flex;
+            align-items: baseline;
+            gap: 10px
+        }
+
+        .fila h3 {
+            font-size: 23px;
+            font-weight: 700
+        }
+
+        .fila i {
+            flex: 1;
+            border-bottom: 2px dotted var(--soft);
+            transform: translateY(-4px);
+            min-width: 16px
+        }
+
+        .precio {
+            font: 500 16px var(--mono);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap
+        }
+
+        .lista p {
+            margin: 5px 0 0;
+            color: var(--soft);
+            font-size: 15px;
+            max-width: 44ch
+        }
+
+        .tag {
+            font: 500 11px/1 var(--mono);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            padding: 4px 7px;
+            border-radius: 4px;
+            border: 1px solid currentColor;
+            white-space: nowrap
+        }
+
+        .tag.casa {
+            color: var(--crust)
+        }
+
+        .vacio {
+            padding: 36px 0;
+            color: var(--soft)
+        }
+
+        .nota {
+            font: 400 12.5px/1.5 var(--mono);
+            color: var(--soft);
+            margin-top: 22px
+        }
+
+        @media (max-width:760px) {
+            .lista {
+                columns: 1
+            }
+
+            .filtros {
+                top: 104px
+            }
+        }
+    </style>
+    <section id="carta">
+        <div class="wrap">
+            <div class="carta-top">
+                <div><span class="eyebrow">Carta de hoy</span>
+                    <h2>Del horno y de la barra</h2>
+                </div>
+            </div>
+            <div class="filtros">
+                <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría">
+                    <button class="chip" type="button" data-cat="todo" aria-pressed="true">Todo</button>
+                    <button class="chip" type="button" data-cat="panes" aria-pressed="false">Panes</button>
+                    <button class="chip" type="button" data-cat="dulces" aria-pressed="false">Dulces</button>
+                    <button class="chip" type="button" data-cat="cafe" aria-pressed="false">Café y bebidas</button>
+                    <button class="chip" type="button" data-cat="desayunos" aria-pressed="false">Desayunos</button>
+                    <button class="chip vegano" type="button" id="soloVegano" aria-pressed="false">Solo vegano</button>
+                </div>
+                <input id="buscar" type="search" placeholder="Buscar: pandebono, café…" aria-label="Buscar en la carta">
+            </div>
+            <p id="cuenta" aria-live="polite"></p>
+            <ul class="lista" id="lista"></ul>
+            <p class="nota">Precios en pesos colombianos (COP). Negocio, carta y precios de ejemplo.</p>
+        </div>
+    </section>
+
+    <!-- ============ HORARIO ============ -->
+    <style>
+        #horario {
+            background: var(--ink);
+            color: var(--flour)
+        }
+
+        #horario .eyebrow {
+            color: color-mix(in srgb, var(--flour) 65%, transparent)
+        }
+
+        .h-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(28px, 6vw, 80px);
+            margin-top: 30px
+        }
+
+        .dias {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 18px
+        }
+
+        .dias th,
+        .dias td {
+            padding: 13px 0;
+            border-bottom: 1px solid color-mix(in srgb, var(--flour) 22%, transparent);
+            text-align: left;
+            font-weight: 400
+        }
+
+        .dias td {
+            text-align: right;
+            font: 400 16px var(--mono);
+            font-variant-numeric: tabular-nums
+        }
+
+        .dias tr.hoy th,
+        .dias tr.hoy td {
+            font-weight: 600;
+            color: var(--crumb)
+        }
+
+        .dias tr.hoy th::after {
+            content: "hoy";
+            margin-left: 10px;
+            font: 500 11px var(--mono);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            padding: 3px 7px;
+            border: 1px solid currentColor;
+            border-radius: 4px
+        }
+
+        .dias .cerrado {
+            opacity: .55
+        }
+
+        #estadoGrande {
+            font: 800 clamp(30px, 4.6vw, 52px)/1 var(--display);
+            font-stretch: 80%;
+            margin: 0 0 22px;
+            color: var(--crumb)
+        }
+
+        .salidas {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 14px
+        }
+
+        .salidas li {
+            display: grid;
+            grid-template-columns: 104px 1fr;
+            gap: 14px;
+            align-items: baseline
+        }
+
+        .salidas time {
+            font: 500 16px var(--mono)
+        }
+
+        .salidas span {
+            opacity: .8
+        }
+
+        @media (max-width:760px) {
+            .h-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+    <section id="horario">
+        <div class="wrap">
+            <span class="eyebrow">Horario</span>
+            <h2>Abrimos con el primer pan</h2>
+            <div class="h-grid">
+                <table class="dias">
+                    <tbody>
+                        <tr data-d="1" class="cerrado">
+                            <th scope="row">Lunes</th>
+                            <td>Cerrado (descansa la masa)</td>
+                        </tr>
+                        <tr data-d="2">
+                            <th scope="row">Martes</th>
+                            <td>6:30 a. m. – 7:00 p. m.</td>
+                        </tr>
+                        <tr data-d="3">
+                            <th scope="row">Miércoles</th>
+                            <td>6:30 a. m. – 7:00 p. m.</td>
+                        </tr>
+                        <tr data-d="4">
+                            <th scope="row">Jueves</th>
+                            <td>6:30 a. m. – 7:00 p. m.</td>
+                        </tr>
+                        <tr data-d="5">
+                            <th scope="row">Viernes</th>
+                            <td>6:30 a. m. – 7:00 p. m.</td>
+                        </tr>
+                        <tr data-d="6">
+                            <th scope="row">Sábado</th>
+                            <td>7:00 a. m. – 8:00 p. m.</td>
+                        </tr>
+                        <tr data-d="0">
+                            <th scope="row">Domingo</th>
+                            <td>7:00 a. m. – 3:00 p. m.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div>
+                    <p id="estadoGrande">Tres horneadas al día</p>
+                    <ul class="salidas">
+                        <li><time>6:30 a. m.</time>
+                            <div><b>Hogazas y baguettes</b><br><span>La masa que fermentó toda la noche.</span></div>
+                        </li>
+                        <li><time>11:00 a. m.</time>
+                            <div><b>Pandebono y almojábana</b><br><span>Calientes para el almuerzo y las onces.</span>
+                            </div>
+                        </li>
+                        <li><time>4:00 p. m.</time>
+                            <div><b>Dulces de la tarde</b><br><span>Rollos de canela y roscones recién glaseados.</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MAPA ============ -->
+    <style>
+        .m-grid {
+            display: grid;
+            grid-template-columns: 1.25fr .75fr;
+            gap: clamp(24px, 5vw, 56px);
+            margin-top: 30px;
+            align-items: start
+        }
+
+        .mapa {
+            border: 1.5px solid var(--ink);
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--paper)
+        }
+
+        .mapa svg {
+            display: block;
+            width: 100%;
+            height: auto
+        }
+
+        .mapa text {
+            font: 500 11px var(--mono);
+            fill: var(--soft)
+        }
+
+        .pin {
+            animation: pin 2.2s ease-in-out infinite;
+            transform-origin: 300px 232px
+        }
+
+        @keyframes pin {
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        .onda {
+            animation: onda 2.2s ease-out infinite;
+            transform-origin: 300px 232px
+        }
+
+        @keyframes onda {
+            from {
+                transform: scale(.4);
+                opacity: .6
+            }
+
+            to {
+                transform: scale(2.6);
+                opacity: 0
+            }
+        }
+
+        .dir dt {
+            font: 500 12px var(--mono);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--soft);
+            margin-top: 20px
+        }
+
+        .dir dd {
+            margin: 4px 0 0;
+            font-size: 18px
+        }
+
+        .dir {
+            margin: 0 0 24px
+        }
+
+        #copiado {
+            font: 400 13px var(--mono);
+            color: var(--soft);
+            margin-left: 10px
+        }
+
+        @media (max-width:820px) {
+            .m-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        footer {
+            border-top: 1.5px solid var(--ink);
+            padding: 26px 0 40px;
+            font: 400 13px/1.6 var(--mono);
+            color: var(--soft)
+        }
+
+        footer .wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px
+        }
+    </style>
+    <section id="llegar">
+        <div class="wrap">
+            <span class="eyebrow">Cómo llegar</span>
+            <h2>En la esquina del Park Way</h2>
+            <div class="m-grid">
+                <div class="mapa">
+                    <svg viewBox="0 0 600 420" role="img"
+                        aria-label="Mapa ilustrado: Miga Madre queda en la Carrera 24 con Calle 39, frente al Park Way">
+                        <rect width="600" height="420" fill="var(--flour)" />
+                        <g fill="var(--paper)" stroke="var(--line)">
+                            <rect x="20" y="20" width="150" height="88" rx="6" />
+                            <rect x="20" y="128" width="150" height="88" rx="6" />
+                            <rect x="20" y="248" width="150" height="88" rx="6" />
+                            <rect x="20" y="356" width="150" height="60" rx="6" />
+                            <rect x="190" y="20" width="76" height="88" rx="6" />
+                            <rect x="190" y="128" width="76" height="88" rx="6" />
+                            <rect x="190" y="248" width="76" height="88" rx="6" />
+                            <rect x="190" y="356" width="76" height="60" rx="6" />
+                            <rect x="372" y="20" width="96" height="88" rx="6" />
+                            <rect x="372" y="128" width="96" height="88" rx="6" />
+                            <rect x="372" y="248" width="96" height="88" rx="6" />
+                            <rect x="372" y="356" width="96" height="60" rx="6" />
+                            <rect x="488" y="20" width="96" height="88" rx="6" />
+                            <rect x="488" y="128" width="96" height="88" rx="6" />
+                            <rect x="488" y="248" width="96" height="88" rx="6" />
+                            <rect x="488" y="356" width="96" height="60" rx="6" />
+                        </g>
+                        <rect x="296" y="0" width="46" height="420" fill="#7fb77e" opacity=".55" />
+                        <g fill="#4f9a5a">
+                            <circle cx="319" cy="40" r="11" />
+                            <circle cx="319" cy="96" r="13" />
+                            <circle cx="319" cy="160" r="11" />
+                            <circle cx="319" cy="290" r="13" />
+                            <circle cx="319" cy="350" r="11" />
+                            <circle cx="319" cy="400" r="12" />
+                        </g>
+                        <path d="M0 232H600" stroke="var(--line)" stroke-width="2" stroke-dasharray="10 10" />
+                        <text x="26" y="228">CALLE 39</text><text x="26" y="122">CALLE 40</text><text x="26"
+                            y="350">CALLE 37</text>
+                        <text transform="translate(288 412) rotate(-90)">CARRERA 24 · PARK WAY</text>
+                        <text transform="translate(184 412) rotate(-90)">CARRERA 22</text><text
+                            transform="translate(482 412) rotate(-90)">CARRERA 25</text>
+                        <rect x="204" y="262" width="62" height="34" rx="5" fill="var(--ink)" />
+                        <text x="212" y="284" style="fill:var(--flour)">PANADERÍA</text>
+                        <circle class="onda" cx="300" cy="232" r="14" fill="var(--crust)" />
+                        <g class="pin">
+                            <path d="M300 232c-16-22-22-30-22-42a22 22 0 0144 0c0 12-6 20-22 42z" fill="var(--crust)" />
+                            <circle cx="300" cy="190" r="8" fill="var(--flour)" />
+                        </g>
+                        <text x="470" y="408">Mapa ilustrativo</text>
+                    </svg>
+                </div>
+                <div>
+                    <dl class="dir">
+                        <dt>Dirección</dt>
+                        <dd id="direccion">Carrera 24 # 39-18, La Soledad, Bogotá</dd>
+                        <dt>A pie</dt>
+                        <dd>Sobre el Park Way, a dos cuadras del Teatro La Soledad.</dd>
+                        <dt>En TransMilenio</dt>
+                        <dd>Estación Calle 39 (Av. Caracas) y 10 minutos caminando hacia el occidente.</dd>
+                        <dt>Pedidos</dt>
+                        <dd>WhatsApp 300 000 0000 · hola@migamadre.example</dd>
+                    </dl>
+                    <div class="btns">
+                        <a class="btn"
+                            href="https://www.google.com/maps/search/?api=1&query=Park+Way+La+Soledad+Bogot%C3%A1"
+                            target="_blank" rel="noopener">Abrir en Google Maps</a>
+                        <button class="btn sec" id="copiar" type="button">Copiar dirección</button>
+                    </div>
+                    <span id="copiado" role="status"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="wrap"><span>Miga Madre · pan lento, café rápido</span><span>Sitio de demostración: negocio,
+                dirección y teléfono ficticios.</span></div>
+    </footer>
+
+    <script>
+        (function () {
+            "use strict";
+            var $ = function (id) { return document.getElementById(id) };
+            function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296 } }
+
+            /* ---------- Forma irregular de un alvéolo ---------- */
+            function blob(ctx, x, y, r, forma, giro) {
+                var n = forma.length, pts = [], i;
+                for (i = 0; i < n; i++) { var a = giro + i / n * Math.PI * 2; pts.push([x + Math.cos(a) * r * forma[i], y + Math.sin(a) * r * forma[i] * .86]) }
+                ctx.beginPath();
+                ctx.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+                for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) }
+                ctx.closePath();
+            }
+            function nuevaForma(r) { var f = [], i; for (i = 0; i < 9; i++)f.push(.72 + r() * .5); return f }
+
+            /* ---------- Corte de hogaza del hero ---------- */
+            (function () {
+                var c = $("corte"), ctx = c.getContext("2d"), r = rng(72), i;
+                ctx.fillStyle = "#ecd29a"; ctx.fillRect(0, 0, 800, 640);
+                for (i = 0; i < 150; i++) {
+                    var x = r() * 800, y = r() * 640, rad = 6 + Math.pow(r(), 2.4) * 58, f = nuevaForma(r), g = r() * 6;
+                    ctx.fillStyle = "#f6e4b8"; blob(ctx, x, y, rad * 1.12, f, g); ctx.fill();
+                    ctx.fillStyle = "#c9954a"; blob(ctx, x + rad * .05, y + rad * .07, rad * .92, f, g); ctx.fill();
+                    ctx.fillStyle = "#9a6426"; blob(ctx, x + rad * .12, y + rad * .16, rad * .62, f, g); ctx.fill();
+                }
+            })();
+
+            /* ---------- Viaje por la miga (preloader) ---------- */
+            var pre = $("viaje"), cv = $("viajeCanvas"), vx = cv.getContext("2d"), raf = 0, viajando = false;
+            var ETAPAS = [[0, "Entrando a la miga"], [.22, "Masa madre despierta"], [.48, "Fermentación · 72 h"], [.74, "Horno a 230 °C"], [.93, "Sale del horno"]];
+            function mezcla(a, b, t) { return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + "," + Math.round(a[1] + (b[1] - a[1]) * t) + "," + Math.round(a[2] + (b[2] - a[2]) * t) + ")" }
+            function terminar() {
+                if (!viajando) return; viajando = false; cancelAnimationFrame(raf);
+                pre.classList.add("fuera"); document.body.classList.remove("bloqueado");
+                setTimeout(function () { pre.classList.remove("on", "fuera") }, 750);
+            }
+            function viajar() {
+                if (viajando) return; viajando = true;
+                pre.classList.remove("fuera"); pre.classList.add("on"); document.body.classList.add("bloqueado");
+                var r = rng(Date.now() % 9973 + 7), LEJOS = 6, N = 150, H = [], polvo = [], i, W, Ht, dpr;
+                function medir() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.width = Math.round(cv.clientWidth * dpr); Ht = cv.height = Math.round(cv.clientHeight * dpr) }
+                medir(); window.addEventListener("resize", medir);
+                function nace(h, z) { var a = r() * Math.PI * 2, d = .42 + Math.pow(r(), .7) * 1.7; h.x = Math.cos(a) * d; h.y = Math.sin(a) * d; h.z = z; h.r = .13 + Math.pow(r(), 2) * .42; h.f = nuevaForma(r); h.g = r() * 6; return h }
+                for (i = 0; i < N; i++)H.push(nace({}, .2 + r() * LEJOS));
+                for (i = 0; i < 70; i++)polvo.push({ x: (r() - .5) * 3, y: (r() - .5) * 3, z: .2 + r() * LEJOS });
+                var harina = getComputedStyle(document.documentElement).getPropertyValue("--flour").trim() || "#f4f2ec";
+                var D = 5600, t0 = performance.now(), antes = t0, etapa = -1;
+                function cuadro(ahora) {
+                    if (!viajando) { window.removeEventListener("resize", medir); return }
+                    var p = Math.min(1, (ahora - t0) / D), dt = Math.min(50, ahora - antes) / 16.7; antes = ahora;
+                    var vel = (.014 + Math.pow(p, 3) * .11) * dt, f = Math.min(W, Ht) * .85;
+                    var cx = W / 2 + Math.sin(ahora / 900) * W * .035, cy = Ht / 2 + Math.cos(ahora / 1300) * Ht * .04;
+                    /* fondo: pared tostada y luz del horno al fondo del túnel */
+                    var luz = Math.max(W, Ht) * (.1 + Math.pow(p, 4) * 1.5), g = vx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, Ht) * .8 + luz);
+                    g.addColorStop(0, "#fff4d2"); g.addColorStop(Math.min(.6, luz / (Math.max(W, Ht) * .8 + luz)), "#f1c77a"); g.addColorStop(1, "#70401a");
+                    vx.fillStyle = g; vx.fillRect(0, 0, W, Ht);
+                    H.sort(function (a, b) { return b.z - a.z });
+                    for (i = 0; i < N; i++) {
+                        var h = H[i]; h.z -= vel; if (h.z < .12) { nace(h, LEJOS); continue }
+                        var s = f / h.z, x = cx + h.x * s, y = cy + h.y * s, rad = h.r * s, k = 1 - h.z / LEJOS;
+                        if (x < -rad || x > W + rad || y < -rad || y > Ht + rad) continue;
+                        vx.globalAlpha = Math.min(1, k * 1.7) * Math.min(1, (h.z - .12) / .35);
+                        var giro = h.g + ahora / 5200;
+                        vx.fillStyle = mezcla([238, 196, 120], [250, 232, 188], k); blob(vx, x, y, rad * 1.14, h.f, giro); vx.fill();
+                        vx.fillStyle = mezcla([214, 160, 84], [190, 132, 62], k); blob(vx, x + (x - cx) * .03, y + (y - cy) * .03, rad * .95, h.f, giro); vx.fill();
+                        vx.fillStyle = mezcla([190, 134, 62], [120, 72, 26], k); blob(vx, x + (x - cx) * .07, y + (y - cy) * .07, rad * .66, h.f, giro); vx.fill();
+                    }
+                    /* harina en suspensión */
+                    vx.fillStyle = "#fff8e6";
+                    for (i = 0; i < polvo.length; i++) {
+                        var d = polvo[i]; d.z -= vel * 1.5; if (d.z < .1) { d.z = LEJOS; d.x = (r() - .5) * 3; d.y = (r() - .5) * 3 }
+                        var sp = f / d.z; vx.globalAlpha = Math.min(.8, (1 - d.z / LEJOS)); vx.beginPath(); vx.arc(cx + d.x * sp, cy + d.y * sp, Math.max(1, sp * .012), 0, 6.3); vx.fill()
+                    }
+                    vx.globalAlpha = 1;
+                    /* salida: la luz lo cubre todo */
+                    if (p > .86) { vx.globalAlpha = Math.pow((p - .86) / .14, 2); vx.fillStyle = harina; vx.fillRect(0, 0, W, Ht); vx.globalAlpha = 1 }
+                    /* textos */
+                    var e = 0; for (i = 0; i < ETAPAS.length; i++)if (p >= ETAPAS[i][0]) e = i;
+                    if (e !== etapa) { etapa = e; $("viajeEtapa").textContent = ETAPAS[e][1] }
+                    $("viajeTemp").textContent = Math.round(24 + 206 * Math.min(1, p / .8)) + " °C";
+                    $("viajeBarra").style.width = (p * 100) + "%";
+                    if (p >= 1) { window.removeEventListener("resize", medir); terminar(); return }
+                    raf = requestAnimationFrame(cuadro);
+                }
+                raf = requestAnimationFrame(cuadro);
+            }
+            $("viajeSaltar").addEventListener("click", terminar);
+            $("repetir").addEventListener("click", function () { window.scrollTo(0, 0); viajar() });
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape") terminar() });
+            if (!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)) viajar();
+
+            /* ---------- Carta filtrable ---------- */
+            var CARTA = [
+                ["panes", "Hogaza de masa madre", "Trigo colombiano, 72 horas de fermentación, corteza gruesa.", 18000, 1, "casa"],
+                ["panes", "Baguette de tradición", "Miga abierta y corteza que suena al partirla.", 7500, 1],
+                ["panes", "Pan de centeno y semillas", "Denso, ácido y con linaza, girasol y ajonjolí.", 16000, 1],
+                ["panes", "Focaccia de romero", "Aceite de oliva, sal marina y romero de la huerta.", 9000, 1],
+                ["panes", "Pandebono", "Queso costeño y almidón de yuca. Sale a las 11:00 a. m.", 3000, 0, "casa"],
+                ["panes", "Almojábana", "Cuajada fresca y maíz, esponjosa por dentro.", 3200, 0],
+                ["panes", "Mogolla integral", "La de siempre, con salvado y un toque de panela.", 2500, 1],
+                ["dulces", "Rollo de canela", "Glaseado de queso crema y naranja.", 8500, 0],
+                ["dulces", "Croissant de mantequilla", "27 capas laminadas a mano.", 7000, 0],
+                ["dulces", "Roscón de arequipe", "Relleno hasta el borde, azúcar por encima.", 4500, 0],
+                ["dulces", "Galleta de avena y panela", "Crujiente por fuera, blanda en el centro.", 4000, 1],
+                ["dulces", "Torta de naranja (tajada)", "Con ralladura y almíbar de la misma fruta.", 7500, 0],
+                ["cafe", "Tinto campesino", "Colado en olleta, con panela si quieres.", 3000, 1],
+                ["cafe", "Espresso", "Origen Huila, tueste medio. Sale en 30 segundos.", 5000, 1, "casa"],
+                ["cafe", "Capuchino", "Leche vaporizada y espresso doble.", 7500, 0],
+                ["cafe", "Filtrado en V60", "Lote de Pitalito con notas de panela y mandarina.", 9000, 1],
+                ["cafe", "Chocolate santafereño", "Con queso doble crema para hundir.", 9500, 0],
+                ["cafe", "Aromática de frutas", "Fresa, mora, hierbabuena y manzana.", 5500, 1],
+                ["desayunos", "Tostada de aguacate", "Sobre masa madre, con ají dulce y limón.", 16000, 1],
+                ["desayunos", "Huevos pericos con hogaza", "Tomate, cebolla larga y dos tajadas tostadas.", 17000, 0],
+                ["desayunos", "Combo madrugador", "Tinto y pandebono caliente, hasta las 9:00 a. m.", 5500, 0, "casa"]
+            ];
+            var cat = "todo", vegano = false, texto = "";
+            function sinTildes(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") }
+            function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] }) }
+            function pintar() {
+                var q = sinTildes(texto.trim()), ver = CARTA.filter(function (p) {
+                    return (cat === "todo" || p[0] === cat) && (!vegano || p[4]) && (!q || sinTildes(p[1] + " " + p[2]).indexOf(q) > -1)
+                });
+                $("lista").innerHTML = ver.length ? ver.map(function (p) {
+                    return "<li><div class=\"fila\"><h3>" + esc(p[1]) + "</h3>" + (p[5] ? "<span class=\"tag casa\">De la casa</span>" : "") + (p[4] ? "<span class=\"tag\">Vegano</span>" : "") +
+                        "<i></i><span class=\"precio\">$ " + p[3].toLocaleString("es-CO") + "</span></div><p>" + esc(p[2]) + "</p></li>"
+                }).join("")
+                    : "<li class=\"vacio\">Nada en la carta coincide. Quita un filtro o prueba con otra palabra.</li>";
+                $("cuenta").textContent = ver.length + " de " + CARTA.length + " productos";
+            }
+            $("chips").addEventListener("click", function (e) {
+                var b = e.target.closest("button"); if (!b) return;
+                if (b.id === "soloVegano") { vegano = !vegano; b.setAttribute("aria-pressed", vegano) }
+                else { cat = b.dataset.cat;[].forEach.call(this.querySelectorAll("[data-cat]"), function (x) { x.setAttribute("aria-pressed", x === b) }) }
+                pintar();
+            });
+            $("buscar").addEventListener("input", function () { texto = this.value; pintar() });
+            pintar();
+
+            /* ---------- Horario en vivo (hora de Bogotá) ---------- */
+            var HORAS = { 0: [420, 900], 1: null, 2: [390, 1140], 3: [390, 1140], 4: [390, 1140], 5: [390, 1140], 6: [420, 1200] };
+            var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+            var SALIDAS = [[390, "Hogazas y baguettes"], [660, "Pandebono y almojábana"], [960, "Dulces de la tarde"]];
+            function hora(m) { var h = Math.floor(m / 60), mi = m % 60, h12 = h % 12 || 12; return h12 + ":" + (mi < 10 ? "0" : "") + mi + (h < 12 ? " a. m." : " p. m.") }
+            function estado() {
+                var b; try { b = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Bogota" })) } catch (e) { b = new Date() }
+                if (isNaN(b)) b = new Date();
+                var d = b.getDay(), m = b.getHours() * 60 + b.getMinutes(), hoy = HORAS[d], abierto = hoy && m >= hoy[0] && m < hoy[1], txt, i;
+                if (abierto) txt = "Abierto · cierra a las " + hora(hoy[1]);
+                else if (hoy && m < hoy[0]) txt = "Cerrado · abre hoy a las " + hora(hoy[0]);
+                else for (i = 1; i <= 7; i++) { var n = (d + i) % 7; if (HORAS[n]) { txt = "Cerrado · abre " + (i === 1 ? "mañana" : "el " + DIAS[n]) + " a las " + hora(HORAS[n][0]); break } }
+                var nav = $("estadoNav"); nav.textContent = txt; nav.classList.toggle("abierto", !!abierto);
+                $("estadoGrande").textContent = txt;
+                var fila = document.querySelector(".dias tr[data-d=\"" + d + "\"]");
+                [].forEach.call(document.querySelectorAll(".dias tr"), function (tr) { tr.classList.toggle("hoy", tr === fila) });
+                var prox = "Vuelve a salir pan cuando abramos";
+                if (hoy) for (i = 0; i < SALIDAS.length; i++) {
+                    var s = SALIDAS[i]; if (s[0] > m && s[0] < hoy[1]) {
+                        var f = s[0] - m;
+                        prox = hora(s[0]) + " · " + s[1] + " (en " + (f >= 60 ? Math.floor(f / 60) + " h " : "") + (f % 60) + " min)"; break
+                    }
+                }
+                $("proxima").textContent = prox;
+            }
+            estado(); setInterval(estado, 30000);
+
+            /* ---------- Copiar dirección ---------- */
+            $("copiar").addEventListener("click", function () {
+                var d = $("direccion").textContent, ok = function () { $("copiado").textContent = "Dirección copiada" }, no = function () { $("copiado").textContent = "No se pudo copiar. Selecciónala y cópiala a mano." };
+                try { navigator.clipboard.writeText(d).then(ok, no) } catch (e) { no() }
+            });
+        })();
+    </script>
+</body>
+
+</html>
