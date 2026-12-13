@@ -301,13 +301,13 @@ function checkPendingPushSecurity(cwd, currentBranch) {
 function handleSessionStart() {
   const reminder = [
     '[Code Review Guard - Plan ACA Miga Madre]',
-    'Reglas obligatorias de Git y PR:',
+    'Reglas bloqueantes de Git y PR:',
     '1. PROHIBIDO hacer commit, push o merge directo en main.',
-    '2. Trabaja siempre en una rama con prefijo feat/, fix/, docs/, ci/ o deploy/.',
-    '3. Commits con prefijo: feat:, fix:, docs:, test:, ci: o chore:.',
-    '4. Todo cambio sube por Pull Request vinculado a un issue (Closes #<numero>) y requiere minimo 1 Approve de otro integrante.',
-    '5. Nunca subir .env reales, *.pem, *.key, node_modules/ ni secretos.',
-    '6. Activa la skill code-review antes de hacer commit/push o al revisar el PR de un companero.',
+    '2. Todo cambio sube por Pull Request (vincular issue con Closes #<numero> es opcional si aplica) y requiere minimo 1 Approve de otro integrante.',
+    '3. Nunca subir .env reales, *.pem, *.key, node_modules/ ni secretos.',
+    'Regla estandar para agentes IA (ver AGENTS.md; para humanos son warnings no bloqueantes):',
+    '4. Como agente IA, usa SIEMPRE ramas con prefijo feat/, fix/, docs/, ci/ o deploy/ y commits con prefijo feat:, fix:, docs:, test:, ci: o chore:.',
+    '5. Activa la skill code-review antes de hacer commit/push o al revisar el PR de un companero.',
   ].join('\n');
 
   outputJson({
@@ -385,6 +385,9 @@ function handlePreToolUse(payload) {
         deny(`Bloqueado por Code Review Guard: ${branchCheck.reason}`);
         return;
       }
+      if (branchCheck.warning) {
+        process.stderr.write(`[ACA Code Review Guard] WARNING (no bloqueante): ${branchCheck.warning}\n`);
+      }
 
       const identity = getGitIdentity(cmdCwd);
       if (!identity.name || !identity.email) {
@@ -398,6 +401,9 @@ function handlePreToolUse(payload) {
         if (!msgCheck.ok) {
           deny(`Bloqueado por Code Review Guard: ${msgCheck.reason}`);
           return;
+        }
+        if (msgCheck.warning) {
+          process.stderr.write(`[ACA Code Review Guard] WARNING (no bloqueante): ${msgCheck.warning}\n`);
         }
       }
 
@@ -428,6 +434,9 @@ function handlePreToolUse(payload) {
       if (!branchCheck.ok) {
         deny(`Bloqueado por Code Review Guard: ${branchCheck.reason}`);
         return;
+      }
+      if (branchCheck.warning) {
+        process.stderr.write(`[ACA Code Review Guard] WARNING (no bloqueante): ${branchCheck.warning}\n`);
       }
 
       const securityError = checkPendingPushSecurity(cmdCwd, effectiveBranch);

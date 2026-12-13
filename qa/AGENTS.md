@@ -63,5 +63,5 @@ Tus entregables dentro de `qa/` son:
 
 ## 6. Reglas Git para esta carpeta
 
-- **Rama recomendada:** `docs/matriz-casos` (o `feat/evidencias-qa`; recordar que el gate solo permite prefijos de rama `feat/`, `fix/`, `docs/`, `ci/`, `deploy/`).
+- **Rama recomendada (obligatoria para agentes IA):** `docs/matriz-casos` o `feat/evidencias-qa` (en hooks/CI los prefijos son `WARNING` no bloqueante para humanos, pero los agentes IA siempre usan `feat/`, `fix/`, `docs/`, `ci/`, `deploy/`).
 - **Commits:** `test(qa): agrega matriz de 31 casos y capturas de validacion`.

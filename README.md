@@ -45,9 +45,9 @@ Cada carpeta tiene su propio `AGENTS.md` con reglas y límites claros para traba
    node .githooks/install.mjs
    ```
 2. **Flujo obligatorio en GitHub (cero push directo a `main`):**
-   - Actualizar `main` (`git checkout main && git pull`) y crear rama con prefijo permitido: `feat/`, `fix/`, `docs/`, `ci/` o `deploy/`.
-   - Mensajes de commit con prefijo: `feat:`, `fix:`, `docs:`, `test:`, `ci:` o `chore:` (ej. `feat(backend): agrega CRUD de productos`).
-   - Abrir Pull Request pequeño (ideal cada 45–60 min) usando la plantilla e incluyendo **`Closes #<numero-issue>`**.
+   - Actualizar `main` (`git checkout main && git pull`) y trabajar siempre en una rama aparte. Se recomienda usar prefijo `feat/`, `fix/`, `docs/`, `ci/` o `deploy/` *(los hooks muestran un `WARNING` si falta, sin bloquearte; para agentes IA sí es obligatorio según [AGENTS.md](./AGENTS.md))*.
+   - Escribir mensajes de commit claros; se recomienda prefijo `feat:`, `fix:`, `docs:`, `test:`, `ci:` o `chore:` *(aviso no bloqueante en hooks y PR)*.
+   - Abrir Pull Request pequeño (ideal cada 45–60 min) usando la plantilla (vincular issue con `Closes #<numero-issue>` es opcional si aplica; el gate solo muestra un aviso).
    - Pasar el check automático (`pr-review-gate.yml` / `ci.yml`) y obtener mínimo **1 `Approve`** de otro compañero (meta de revisión: < 10 min).
 3. **Participación equitativa (10% de la rúbrica):**
    - Cada integrante debe aportar mínimo **8 commits**, **2 Pull Requests propios** y **3 revisiones aprobadas** a compañeros, además de aparecer en cámara en el video (máx. 5 min).

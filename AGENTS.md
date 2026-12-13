@@ -102,10 +102,13 @@ Bloque 4 (7:30 - 10:00) — Cierre (7:30 congelamiento de código):
 
 ## 5. Reglas transversales de Git, seguridad y calidad
 
-- **Ramas obligatorias:** Nunca hacer push directo a `main`. Prefijos permitidos (validados automáticamente por `.agents/hooks/review-rules.mjs` y `.github/workflows/pr-review-gate.yml`): `feat/`, `fix/`, `docs/`, `ci/`, `deploy/`.
-- **Commits:** Mensajes claros con prefijo (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`, con scope opcional ej. `feat(backend): ...`). Mínimo 8 commits y 2 PR propios + 3 revisiones por integrante.
-- **PRs:** Usar la plantilla `.github/PULL_REQUEST_TEMPLATE.md`, incluir `Closes #<issue>` en la descripción, pasar `pr-review-gate.yml` y esperar mínimo 1 aprobación (`Approve`).
-- **Hooks locales:** El repositorio incluye guardas en `.githooks/` y `.agents/hooks/` (`commit-msg`, `pre-commit`, `pre-push`) que bloquean ramas/commits inválidos, `.env` reales y secretos.
+- **Rama protegida (`main`):** **BLOQUEANTE** — nunca hacer commit, push ni merge directo a `main`. Todo cambio entra por Pull Request.
+- **Convención de ramas y commits (Regla obligatoria para la IA · Aviso no bloqueante para humanos):**
+  - **Para cualquier agente IA (LLM) en este repositorio (regla general obligatoria):** crea siempre ramas en minúsculas con prefijo `feat/`, `fix/`, `docs/`, `ci/` o `deploy/` (ej. `feat/crud-productos`) y escribe siempre commits/títulos de PR con prefijo `feat:`, `fix:`, `docs:`, `test:`, `ci:` o `chore:` (con scope opcional, ej. `feat(backend): ...`).
+  - **Para desarrolladores humanos (hooks y CI):** si una rama o commit no sigue estos prefijos, `.githooks/` y `.github/workflows/pr-review-gate.yml` emiten solo un **`WARNING` no bloqueante** (nunca bloquean el commit, el push ni el PR por nomenclatura).
+  - Meta de participación por integrante: mínimo 8 commits, 2 PR propios y 3 revisiones.
+- **PRs:** Usar la plantilla `.github/PULL_REQUEST_TEMPLATE.md`, vincular issue con `Closes #<issue>` cuando aplique (opcional en el gate, emite `WARN` no bloqueante si falta), pasar los checks bloqueantes de `pr-review-gate.yml` y esperar mínimo 1 aprobación (`Approve`).
+- **Hooks locales:** El repositorio incluye guardas en `.githooks/` y `.agents/hooks/` (`commit-msg`, `pre-commit`, `pre-push`) que bloquean commits/push en `main`, `.env` reales y secretos, y emiten `WARNING` no bloqueante si falta un prefijo recomendado en rama o commit.
 - **Control automático de PR y Code Review:** Ejecutar una sola vez `node .githooks/install.mjs` tras clonar para activar los hooks locales (`.githooks/`). Además, `.agents/hooks.json` bloquea commits/push/merge directos a `main` en Antigravity, `.github/PULL_REQUEST_TEMPLATE.md` estandariza la descripción y `.github/workflows/pr-review-gate.yml` valida cada PR hacia `main`. Usar la skill `code-review` antes de subir cambios o al revisar el PR de un compañero.
 - **Archivos prohibidos en Git:** `.env`, `node_modules/`, `*.pem`, `*.key`, claves de AWS o `JWT_SECRET` reales. Solo subir `.env.example`.
 - **Resolución de conflictos en `backend/src/app.js`:** Cada módulo agrega únicamente su propia línea `app.use('/api/<recurso>', require('./routes/<recurso>'));` en la zona reservada.

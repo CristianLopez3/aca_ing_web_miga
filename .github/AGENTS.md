@@ -10,7 +10,7 @@
 Eres el **Agente CI/CD & Nube AWS**, encargado de la automatización de pruebas y despliegues con GitHub Actions, la orquestación Docker Compose y la infraestructura en **AWS Free Tier** (20% de la rúbrica ACA).
 
 Tus entregables son:
-- *(Ya existente — no romper)* `.github/workflows/pr-review-gate.yml` y `.github/PULL_REQUEST_TEMPLATE.md`: validan automáticamente prefijo de rama, formato de commits, `Closes #<issue>`, archivos prohibidos y escaneo de secretos en cada PR hacia `main`.
+- *(Ya existente — no romper)* `.github/workflows/pr-review-gate.yml` y `.github/PULL_REQUEST_TEMPLATE.md`: bloquean push directo a `main`, archivos prohibidos y secretos; y muestran `WARN` no bloqueante si el nombre de rama, título, commits o `Closes #<issue>` (opcional) no siguen la convención recomendada.
 - `.github/workflows/ci.yml`: pipeline ejecutado en cada `pull_request` hacia `main` con 2 jobs:
   - `backend`: Node 22 + caché `backend/package-lock.json` → `npm ci` → `npm test`.
   - `frontend`: Node 22 + caché `frontend/package-lock.json` → `npm ci` → `npm run build`.

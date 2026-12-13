@@ -18,7 +18,7 @@ Ejecuta estos pasos en orden antes de hacer `git commit` o `git push`:
 
 1. **Verificar rama e identidad Git**
    - Ejecuta `git branch --show-current`, `git config user.name` y `git config user.email`.
-   - Si estás en `main` o `master`, **detente** y crea una rama con prefijo permitido: `feat/`, `fix/`, `docs/`, `ci/` o `deploy/` (ej. `git checkout -b feat/crud-productos`).
+   - Si estás en `main` o `master`, **detente** y crea una rama nueva (como agente IA, usa siempre prefijo `feat/`, `fix/`, `docs/`, `ci/` o `deploy/`, ej. `git checkout -b feat/crud-productos`; para humanos el prefijo es recomendado y solo emite warning).
    - Si falta `user.name` o `user.email`, configúralo con el correo de GitHub del integrante (sin eso los commits no suman al 10% de trabajo colaborativo).
 
 2. **Auditar archivos y secretos (`git status` y `git diff`)**
@@ -38,11 +38,11 @@ Ejecuta estos pasos en orden antes de hacer `git commit` o `git push`:
    - Si existen cambios en `bd/`: verifica sintaxis SQL y datos obligatorios del seed (`admin@panaderia.com`, `cliente@panaderia.com`, producto `id = 1` con `stock >= 50`, 7 días `0..6` en `horarios`).
 
 5. **Preparar entrega obligatoria por Pull Request**
-   - Comprueba que los commits usen prefijos válidos: `feat:`, `fix:`, `docs:`, `test:`, `ci:` o `chore:`.
+   - Como agente IA, usa siempre prefijos estándar en tus commits (`feat:`, `fix:`, `docs:`, `test:`, `ci:` o `chore:`); para commits de compañeros humanos, la falta de prefijo es solo un aviso no bloqueante.
    - Entrega al usuario un **paquete listo para abrir el PR**:
      - Comando de push: `git push -u origin <rama>`
      - Título sugerido (ej. `feat: CRUD de productos`)
-     - Descripción con `Closes #<numero-del-issue>` (obligatorio)
+     - Descripción con `Closes #<numero-del-issue>` (opcional, recomendado si aplica a un issue)
      - Revisor sugerido según la matriz de roles en [checklist-aca.md](./references/checklist-aca.md)
      - Enlace directo de GitHub Compare/PR si existe `origin`
 
@@ -66,6 +66,6 @@ Cuando te pidan revisar un PR o comparar una rama contra `main`:
 
 3. **Emitir veredicto accionable**
    - Clasifica hallazgos en:
-     - **Bloqueante (`Request changes`):** viola seguridad, contrato REST/SQL, rompe pruebas o falta `Closes #N`/reglas Git.
-     - **Sugerencia (no bloqueante):** mejora de legibilidad o refactor menor.
+     - **Bloqueante (`Request changes`):** viola seguridad (`.env`, llaves, secretos), apunta a `main` sin PR, rompe contrato REST/SQL o rompe pruebas.
+     - **Sugerencia / Warning (no bloqueante):** ausencia de `Closes #N` (opcional), prefijo de rama o commit no estándar (para humanos), mejoras de legibilidad o refactor menor.
    - Redacta un comentario corto listo para pegar en GitHub (`Approve` o `Request changes` con archivo, línea y acción concreta de corrección) usando las plantillas de [checklist-aca.md](./references/checklist-aca.md).
