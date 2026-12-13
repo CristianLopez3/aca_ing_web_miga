@@ -1,0 +1,221 @@
+name: PR Code Review Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  code-review-gate:
+    name: Validacion de PR y Code Review (Plan ACA)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ejecutar validaciones del Plan ACA
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPORT_PATH: ${{ runner.temp }}/pr-review-report.md
+        run: |
+          node --input-type=module << 'EOF'
+          import { execFileSync } from 'node:child_process';
+          import fs from 'node:fs';
+          import {
+            findProhibitedFiles,
+            scanDiffForSecrets,
+            validateBranchName,
+            validateCommitMessage,
+            validatePrBodyHasIssue,
+          } from './.agents/hooks/review-rules.mjs';
+
+          function git(args) {
+            return execFileSync('git', args, { encoding: 'utf8' }).trimEnd();
+          }
+
+          const headRef = process.env.HEAD_REF || '';
+          const prTitle = process.env.PR_TITLE || '';
+          const prBody = process.env.PR_BODY || '';
+          const baseSha = process.env.BASE_SHA || '';
+          const headSha = process.env.HEAD_SHA || '';
+          const reportPath = process.env.REPORT_PATH;
+
+          const checks = [];
+          const warnings = [];
+
+          // 1. Rama origen
+          const branchRes = validateBranchName(headRef);
+          checks.push({
+            name: `Rama origen (\`${headRef}\`)`,
+            ok: branchRes.ok,
+            detail: branchRes.ok ? 'Prefijo valido' : branchRes.reason,
+          });
+
+          // 2. Titulo del PR
+          const titleRes = validateCommitMessage(prTitle);
+          checks.push({
+            name: 'Titulo del PR',
+            ok: titleRes.ok,
+            detail: titleRes.ok ? 'Formato valido' : titleRes.reason,
+          });
+
+          // 3. Issue vinculado (Closes #N)
+          const issueRes = validatePrBodyHasIssue(prBody);
+          checks.push({
+            name: 'Issue vinculado (`Closes #<numero>`)',
+            ok: issueRes.ok,
+            detail: issueRes.ok ? 'Referencia encontrada' : issueRes.reason,
+          });
+
+          // 4. Mensajes de commits en el PR
+          const commitRaw = git(['log', '--format=%h %s', `${baseSha}..${headSha}`]);
+          const commitLines = commitRaw ? commitRaw.split(/\r?\n/).filter(Boolean) : [];
+          const badCommits = [];
+          for (const line of commitLines) {
+            const spaceIdx = line.indexOf(' ');
+            const sha = line.slice(0, spaceIdx);
+            const subject = line.slice(spaceIdx + 1);
+            const res = validateCommitMessage(subject);
+            if (!res.ok) {
+              badCommits.push(`\`${sha}\`: ${subject}`);
+            }
+          }
+          checks.push({
+            name: `Commits del PR (${commitLines.length})`,
+            ok: badCommits.length === 0,
+            detail:
+              badCommits.length === 0
+                ? 'Todos cumplen prefijo (feat/fix/docs/test/ci/chore)'
+                : `Commits sin prefijo valido: ${badCommits.join('; ')}`,
+          });
+
+          // 5. Archivos prohibidos
+          const filesRaw = git(['diff', '--name-only', `${baseSha}...${headSha}`]);
+          const changedFiles = filesRaw ? filesRaw.split(/\r?\n/).filter(Boolean) : [];
+          const prohibited = findProhibitedFiles(changedFiles);
+          checks.push({
+            name: 'Archivos prohibidos (.env, *.pem, *.key, node_modules)',
+            ok: prohibited.length === 0,
+            detail:
+              prohibited.length === 0
+                ? 'Ninguno detectado'
+                : prohibited.map((p) => `\`${p.file}\` (${p.rule})`).join('; '),
+          });
+
+          // 6. Escaneo basico de secretos en diff
+          const diffText = git(['diff', '-U0', `${baseSha}...${headSha}`]);
+          const secrets = scanDiffForSecrets(diffText);
+          checks.push({
+            name: 'Escaneo de secretos en diff',
+            ok: secrets.length === 0,
+            detail:
+              secrets.length === 0
+                ? 'Sin patrones de secretos detectados'
+                : secrets.map((s) => `\`${s.file}\`: ${s.type}`).join('; '),
+          });
+
+          // 7. Aviso informativo de tamano (Plan ACA §5.3: PRs pequenos)
+          const numstatRaw = git(['diff', '--numstat', `${baseSha}...${headSha}`]);
+          let totalLines = 0;
+          if (numstatRaw) {
+            for (const row of numstatRaw.split(/\r?\n/).filter(Boolean)) {
+              const [add, del] = row.split('\t');
+              const a = Number.parseInt(add, 10);
+              const d = Number.parseInt(del, 10);
+              if (!Number.isNaN(a)) totalLines += a;
+              if (!Number.isNaN(d)) totalLines += d;
+            }
+          }
+          if (changedFiles.length > 20 || totalLines > 600) {
+            warnings.push(
+              `PR grande (${changedFiles.length} archivos, ~${totalLines} lineas cambiadas). El Plan ACA (§5.3) recomienda PRs pequenos cada 45-60 min para facilitar la revision en < 10 min.`,
+            );
+          }
+
+          const failed = checks.some((c) => !c.ok);
+          const rows = checks
+            .map((c) => `| ${c.ok ? 'PASS' : 'FAIL'} | ${c.name} | ${c.detail} |`)
+            .join('\n');
+
+          const md = [
+            '<!-- aca-code-review-gate -->',
+            `## Code Review Gate — ${failed ? 'Requiere correcciones' : 'Listo para revision humana'}`,
+            '',
+            '| Estado | Regla del Plan ACA | Detalle |',
+            '| --- | --- | --- |',
+            rows,
+            '',
+            ...(warnings.length > 0 ? ['> **Aviso:** ' + warnings.join(' '), ''] : []),
+            '### Recordatorio para el revisor (Paso F — meta < 10 min)',
+            '- Revisar `Files changed` (sin contraseñas, `.env` reales ni llaves).',
+            '- Confirmar que el codigo cumple el contrato tecnico (`{ error, mensaje }`, codigos HTTP, nombres de campos, `America/Bogota`).',
+            '- Dejar al menos **1 `Approve`** antes de hacer merge a `main`.',
+          ].join('\n');
+
+          fs.writeFileSync(reportPath, md, 'utf8');
+          if (process.env.GITHUB_ENV) {
+            fs.appendFileSync(process.env.GITHUB_ENV, `PR_GATE_FAILED=${failed ? 'true' : 'false'}\n`);
+          }
+          console.log(md);
+          EOF
+
+      - name: Publicar o actualizar comentario de Code Review
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const reportPath = `${process.env.RUNNER_TEMP}/pr-review-report.md`;
+            if (!fs.existsSync(reportPath)) {
+              core.warning('No se genero el reporte de Code Review.');
+              return;
+            }
+            const body = fs.readFileSync(reportPath, 'utf8');
+            const marker = '<!-- aca-code-review-gate -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
+      - name: Fallar si el PR incumple reglas obligatorias
+        if: env.PR_GATE_FAILED == 'true'
+        run: |
+          echo "El PR incumple reglas obligatorias del Plan ACA. Revisa el comentario en el PR."
+          exit 1

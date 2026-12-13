@@ -1,0 +1,3 @@
+#!/bin/sh
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+exec node "$REPO_ROOT/.agents/hooks/git-guard.mjs" pre-push "$@"

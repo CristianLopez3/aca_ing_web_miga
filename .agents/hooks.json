@@ -1,0 +1,23 @@
+{
+  "aca-code-review-guard": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/code-review-guard.mjs",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/code-review-guard.mjs",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
