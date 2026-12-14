@@ -47,7 +47,7 @@ app.use(
 app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 
 // Cada integrante/módulo agrega únicamente su propia línea de rutas aquí:
-// app.use('/api/auth', require('./routes/auth'));
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/productos', require('./routes/productos'));
 app.use('/api/menu', require('./routes/menu'));
 app.use('/api/pedidos', require('./routes/pedidos'));
