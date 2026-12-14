@@ -68,24 +68,22 @@ router.get('/', ctrl.listar);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: La hora de cierre debe ser mayor que la hora de apertura
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: El horario no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El horario no existe
  */
 router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
 

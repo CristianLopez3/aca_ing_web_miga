@@ -25,9 +25,10 @@ const swaggerOptions = {
       schemas: {
         ErrorResponse: {
           type: 'object',
+          required: ['error', 'mensaje'],
           properties: {
-            error: { type: 'string', example: 'Solicitud inválida' },
-            mensaje: { type: 'string', example: 'El precio debe ser mayor a 0' },
+            error: { type: 'string', description: 'Título corto del error HTTP' },
+            mensaje: { type: 'string', description: 'Explicación clara para mostrar al usuario' },
           },
         },
         Producto: {
@@ -101,6 +102,56 @@ const swaggerOptions = {
             hora_cierre: { type: 'string', example: '19:00:00' },
             cupo_por_franja: { type: 'integer', example: 20 },
             activo: { type: 'boolean', example: true },
+          },
+        },
+      },
+      responses: {
+        Unauthorized: {
+          description: 'No autorizado',
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/ErrorResponse' },
+              example: {
+                error: 'No autorizado',
+                mensaje: 'Debes iniciar sesión',
+              },
+            },
+          },
+        },
+        Forbidden: {
+          description: 'Permisos insuficientes',
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/ErrorResponse' },
+              example: {
+                error: 'Acceso prohibido',
+                mensaje: 'No tienes permisos para realizar esta acción',
+              },
+            },
+          },
+        },
+        BadRequest: {
+          description: 'Solicitud inválida',
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/ErrorResponse' },
+              example: {
+                error: 'Solicitud inválida',
+                mensaje: 'Los datos enviados no son válidos',
+              },
+            },
+          },
+        },
+        NotFound: {
+          description: 'No encontrado',
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/ErrorResponse' },
+              example: {
+                error: 'No encontrado',
+                mensaje: 'El recurso solicitado no existe',
+              },
+            },
           },
         },
       },

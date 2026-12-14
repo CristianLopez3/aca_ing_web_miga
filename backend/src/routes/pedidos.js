@@ -35,18 +35,20 @@ const { verificarToken, soloAdmin } = require('../utils/authBridge');
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: 'Stock insuficiente de Pandebono: quedan 5'
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       404:
  *         description: Producto no disponible
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: Producto 1 no disponible
  */
 router.post('/', verificarToken, ctrl.crear);
 
@@ -68,11 +70,7 @@ router.post('/', verificarToken, ctrl.crear);
  *               items:
  *                 $ref: '#/components/schemas/Pedido'
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  */
 router.get('/', verificarToken, ctrl.listar);
 
@@ -103,24 +101,22 @@ router.get('/', verificarToken, ctrl.listar);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: El id del pedido debe ser un entero positivo
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: El pedido no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El pedido no existe
  */
 router.get('/:id', verificarToken, ctrl.obtener);
 
@@ -162,24 +158,22 @@ router.get('/:id', verificarToken, ctrl.obtener);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: 'Estado inválido. Valores permitidos: pendiente, preparando, entregado, cancelado'
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: El pedido no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El pedido no existe
  */
 router.patch('/:id/estado', verificarToken, soloAdmin, ctrl.actualizarEstado);
 
@@ -216,24 +210,22 @@ router.patch('/:id/estado', verificarToken, soloAdmin, ctrl.actualizarEstado);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: Solo puedes cancelar pedidos que estén en estado pendiente
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: El pedido no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El pedido no existe
  */
 router.delete('/:id', verificarToken, ctrl.cancelar);
 
