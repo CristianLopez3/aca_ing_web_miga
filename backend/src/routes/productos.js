@@ -39,6 +39,12 @@ router.get('/', ctrl.listar);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Producto'
+ *       400:
+ *         description: Identificador inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El producto no existe
  *         content:
@@ -52,7 +58,7 @@ router.get('/:id', ctrl.obtener);
  * @openapi
  * /api/productos:
  *   post:
- *     summary: Crea un nuevo producto (solo admin)
+ *     summary: Crea un nuevo producto
  *     tags: [Productos]
  *     security:
  *       - bearerAuth: []
@@ -65,12 +71,28 @@ router.get('/:id', ctrl.obtener);
  *     responses:
  *       201:
  *         description: Producto creado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Producto'
  *       400:
  *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido (solo admin)
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.post('/', verificarToken, soloAdmin, ctrl.crear);
 
@@ -78,7 +100,7 @@ router.post('/', verificarToken, soloAdmin, ctrl.crear);
  * @openapi
  * /api/productos/{id}:
  *   put:
- *     summary: Actualiza un producto existente (solo admin)
+ *     summary: Actualiza un producto existente
  *     tags: [Productos]
  *     security:
  *       - bearerAuth: []
@@ -97,14 +119,34 @@ router.post('/', verificarToken, soloAdmin, ctrl.crear);
  *     responses:
  *       200:
  *         description: Producto actualizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Producto'
  *       400:
  *         description: Datos inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El producto no existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
 
@@ -112,7 +154,7 @@ router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
  * @openapi
  * /api/productos/{id}:
  *   delete:
- *     summary: Elimina un producto sin pedidos asociados (solo admin)
+ *     summary: Elimina un producto sin pedidos asociados
  *     tags: [Productos]
  *     security:
  *       - bearerAuth: []
@@ -127,12 +169,28 @@ router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
  *         description: Producto eliminado
  *       400:
  *         description: Producto referenciado en pedidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El producto no existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.delete('/:id', verificarToken, soloAdmin, ctrl.eliminar);
 

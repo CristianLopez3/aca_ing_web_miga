@@ -4,27 +4,39 @@ const jwt = require('jsonwebtoken');
 const AppError = require('./AppError');
 
 /**
- * Conflict-free bridge to Leonardo's auth middlewares (Issue #26).
- * - If `src/middlewares/auth.js` exists, delegates directly to it.
- * - Otherwise, enforces the exact same JWT/RBAC contract (401/403)
- *   so protected routes work immediately without creating merge conflicts.
+ * Puente de compatibilidad hacia `src/middlewares/auth.js`.
+ * Si el módulo oficial de autenticación está presente, delega en él;
+ * de lo contrario aplica el mismo contrato JWT/RBAC (401/403).
  */
+let cachedAuthModule = null;
+let authModuleChecked = false;
+
 function loadAuthModule() {
+  if (authModuleChecked) {
+    return cachedAuthModule;
+  }
+  authModuleChecked = true;
   const authPath = path.join(__dirname, '..', 'middlewares', 'auth.js');
   if (fs.existsSync(authPath)) {
     // eslint-disable-next-line global-require, import/no-dynamic-require
-    return require(authPath);
+    cachedAuthModule = require(authPath);
   }
-  return null;
+  return cachedAuthModule;
 }
 
 function fallbackVerificarToken(req, res, next) {
-  const [tipo, token] = (req.headers.authorization || '').split(' ');
-  if (tipo !== 'Bearer' || !token) {
+  const header = typeof req.headers.authorization === 'string'
+    ? req.headers.authorization.trim()
+    : '';
+  const partes = header ? header.split(/\s+/) : [];
+  if (partes.length !== 2 || partes[0] !== 'Bearer' || !partes[1]) {
     throw new AppError(401, 'Debes iniciar sesión');
   }
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET no está configurado en el servidor');
+  }
   try {
-    req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+    req.usuario = jwt.verify(partes[1], process.env.JWT_SECRET);
   } catch {
     throw new AppError(401, 'La sesión no es válida o expiró');
   }
@@ -33,7 +45,7 @@ function fallbackVerificarToken(req, res, next) {
 
 function fallbackSoloAdmin(req, res, next) {
   if (!req.usuario || req.usuario.rol !== 'admin') {
-    throw new AppError(403, 'Esta acción es solo para administradores');
+    throw new AppError(403, 'No tienes permisos para realizar esta acción');
   }
   next();
 }

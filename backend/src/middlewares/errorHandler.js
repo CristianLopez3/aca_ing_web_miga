@@ -7,7 +7,7 @@ const titulos = {
 };
 
 module.exports = (err, req, res, next) => {
-  // Handle malformed JSON payloads from express.json()
+  // Captura cuerpos JSON malformados enviados a express.json()
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
       error: titulos[400],
