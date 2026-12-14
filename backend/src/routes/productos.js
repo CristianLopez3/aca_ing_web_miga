@@ -45,12 +45,18 @@ router.get('/', ctrl.listar);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: El id del producto debe ser un entero positivo
  *       404:
  *         description: El producto no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El producto no existe
  */
 router.get('/:id', ctrl.obtener);
 
@@ -81,18 +87,13 @@ router.get('/:id', ctrl.obtener);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: El precio debe ser mayor a 0
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  */
 router.post('/', verificarToken, soloAdmin, ctrl.crear);
 
@@ -129,24 +130,22 @@ router.post('/', verificarToken, soloAdmin, ctrl.crear);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: El precio debe ser mayor a 0
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: El producto no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El producto no existe
  */
 router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
 
@@ -173,24 +172,22 @@ router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Solicitud inválida
+ *               mensaje: No se puede eliminar un producto con pedidos; márcalo como no disponible
  *       401:
- *         description: No autorizado
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Unauthorized'
  *       403:
- *         description: Permisos insuficientes
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         description: El producto no existe
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: No encontrado
+ *               mensaje: El producto no existe
  */
 router.delete('/:id', verificarToken, soloAdmin, ctrl.eliminar);
 
