@@ -2,9 +2,12 @@ const AppError = require('../utils/AppError');
 const repo = require('../repositories/pedidosRepository');
 
 const ESTADOS_PEDIDO = ['pendiente', 'preparando', 'entregado', 'cancelado'];
+const MAX_PG_INT = 2147483647;
+const MAX_TOTAL = 99999999.99;
 
 function calcularTotal(items) {
-  return items.reduce((suma, i) => suma + Number(i.precio) * i.cantidad, 0);
+  const suma = items.reduce((acc, i) => acc + Number(i.precio) * i.cantidad, 0);
+  return Math.round(suma * 100) / 100;
 }
 
 function validarStock(producto, cantidad) {
@@ -18,40 +21,81 @@ function validarStock(producto, cantidad) {
 
 function parseId(rawId) {
   const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id) || id <= 0 || id > MAX_PG_INT) {
     throw new AppError(400, 'El id del pedido debe ser un entero positivo');
   }
   return id;
 }
 
-function validarItemsPedido(items) {
+function normalizarDetalle(d) {
+  return {
+    ...d,
+    precio_unitario: Number(d.precio_unitario),
+  };
+}
+
+function normalizarPedido(pedido) {
+  return {
+    ...pedido,
+    total: Number(pedido.total),
+  };
+}
+
+async function rollbackSeguro(client) {
+  try {
+    await client.query('ROLLBACK');
+  } catch {
+    // Evita enmascarar el error original que provocó la reversión.
+  }
+}
+
+function validarYConsolidarItems(items) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new AppError(400, 'El pedido debe incluir al menos un producto en items');
   }
+
+  const porProducto = new Map();
   for (const item of items) {
-    if (!item || !Number.isInteger(item.producto_id) || item.producto_id <= 0) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new AppError(400, 'Cada item del pedido debe ser un objeto válido');
+    }
+    if (!Number.isInteger(item.producto_id) || item.producto_id <= 0 || item.producto_id > MAX_PG_INT) {
       throw new AppError(400, 'Cada item debe tener un producto_id entero positivo');
     }
-    if (!Number.isInteger(item.cantidad) || item.cantidad <= 0) {
+    if (!Number.isInteger(item.cantidad) || item.cantidad <= 0 || item.cantidad > MAX_PG_INT) {
       throw new AppError(400, 'La cantidad de cada item debe ser un entero mayor a 0');
     }
+
+    const acumulado = (porProducto.get(item.producto_id) || 0) + item.cantidad;
+    if (acumulado > MAX_PG_INT) {
+      throw new AppError(400, 'La cantidad total por producto excede el límite permitido');
+    }
+    porProducto.set(item.producto_id, acumulado);
+  }
+
+  // Orden determinista por producto_id para evitar interbloqueos en FOR UPDATE.
+  return Array.from(porProducto.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([producto_id, cantidad]) => ({ producto_id, cantidad }));
+}
+
+async function restaurarStockPedido(client, pedidoId) {
+  const detalles = await repo.listarItemsPedido(client, pedidoId);
+  for (const d of detalles) {
+    await repo.sumarStock(client, d.producto_id, d.cantidad);
   }
 }
 
 async function crearPedido(usuarioId, items) {
-  validarItemsPedido(items);
+  const itemsConsolidados = validarYConsolidarItems(items);
 
   const client = await repo.obtenerClient();
   try {
     await client.query('BEGIN');
 
     const detalles = [];
-    for (const item of items) {
-      const { rows } = await client.query(
-        'SELECT id, nombre, precio, stock, disponible FROM productos WHERE id = $1 FOR UPDATE',
-        [item.producto_id],
-      );
-      const producto = rows[0];
+    for (const item of itemsConsolidados) {
+      const producto = await repo.buscarProductoParaActualizar(client, item.producto_id);
       if (!producto || !producto.disponible) {
         throw new AppError(404, `Producto ${item.producto_id} no disponible`);
       }
@@ -65,32 +109,23 @@ async function crearPedido(usuarioId, items) {
         precio: Number(producto.precio),
       });
 
-      await client.query(
-        'UPDATE productos SET stock = stock - $1 WHERE id = $2',
-        [item.cantidad, producto.id],
-      );
+      await repo.descontarStock(client, producto.id, item.cantidad);
     }
 
     const total = calcularTotal(detalles);
-    const pedido = (
-      await client.query(
-        'INSERT INTO pedidos (usuario_id, total) VALUES ($1, $2) RETURNING *',
-        [usuarioId, total],
-      )
-    ).rows[0];
+    if (!Number.isFinite(total) || total > MAX_TOTAL) {
+      throw new AppError(400, 'El total del pedido excede el límite permitido');
+    }
+
+    const pedido = await repo.crearPedido(client, usuarioId, total);
 
     for (const d of detalles) {
-      await client.query(
-        `INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario)
-         VALUES ($1, $2, $3, $4)`,
-        [pedido.id, d.producto_id, d.cantidad, d.precio],
-      );
+      await repo.crearDetallePedido(client, pedido.id, d.producto_id, d.cantidad, d.precio);
     }
 
     await client.query('COMMIT');
     return {
-      ...pedido,
-      total: Number(pedido.total),
+      ...normalizarPedido(pedido),
       detalles: detalles.map((d) => ({
         producto_id: d.producto_id,
         producto_nombre: d.nombre,
@@ -99,7 +134,7 @@ async function crearPedido(usuarioId, items) {
       })),
     };
   } catch (err) {
-    await client.query('ROLLBACK');
+    await rollbackSeguro(client);
     throw err;
   } finally {
     client.release();
@@ -117,12 +152,12 @@ async function listarPedidos(usuario) {
   const detalles = await repo.listarDetallesPorPedidos(pedidos.map((p) => p.id));
   const detallesPorPedido = detalles.reduce((acc, d) => {
     if (!acc[d.pedido_id]) acc[d.pedido_id] = [];
-    acc[d.pedido_id].push(d);
+    acc[d.pedido_id].push(normalizarDetalle(d));
     return acc;
   }, {});
 
   return pedidos.map((p) => ({
-    ...p,
+    ...normalizarPedido(p),
     detalles: detallesPorPedido[p.id] || [],
   }));
 }
@@ -133,11 +168,14 @@ async function obtenerPedidoPorId(rawId, usuario) {
   if (!pedido) {
     throw new AppError(404, 'El pedido no existe');
   }
-  if (usuario.rol !== 'admin' && pedido.usuario_id !== usuario.id) {
+  if (usuario.rol !== 'admin' && Number(pedido.usuario_id) !== Number(usuario.id)) {
     throw new AppError(403, 'No tienes permiso para ver este pedido');
   }
   const detalles = await repo.listarDetallesPorPedido(id);
-  return { ...pedido, detalles };
+  return {
+    ...normalizarPedido(pedido),
+    detalles: detalles.map(normalizarDetalle),
+  };
 }
 
 async function actualizarEstado(rawId, estado) {
@@ -148,11 +186,35 @@ async function actualizarEstado(rawId, estado) {
       `Estado inválido. Valores permitidos: ${ESTADOS_PEDIDO.join(', ')}`,
     );
   }
-  const actualizado = await repo.actualizarEstado(id, estado);
-  if (!actualizado) {
-    throw new AppError(404, 'El pedido no existe');
+
+  const client = await repo.obtenerClient();
+  try {
+    await client.query('BEGIN');
+
+    const pedido = await repo.buscarPedidoParaActualizar(client, id);
+    if (!pedido) {
+      throw new AppError(404, 'El pedido no existe');
+    }
+    if (pedido.estado === 'cancelado') {
+      throw new AppError(400, 'No se puede cambiar el estado de un pedido cancelado');
+    }
+    if (pedido.estado === 'entregado') {
+      throw new AppError(400, 'No se puede cambiar el estado de un pedido que ya fue entregado');
+    }
+
+    if (estado === 'cancelado') {
+      await restaurarStockPedido(client, id);
+    }
+
+    const actualizado = await repo.actualizarEstadoConClient(client, id, estado);
+    await client.query('COMMIT');
+    return normalizarPedido(actualizado);
+  } catch (err) {
+    await rollbackSeguro(client);
+    throw err;
+  } finally {
+    client.release();
   }
-  return actualizado;
 }
 
 async function cancelarPedido(rawId, usuario) {
@@ -162,19 +224,18 @@ async function cancelarPedido(rawId, usuario) {
   try {
     await client.query('BEGIN');
 
-    const { rows } = await client.query(
-      'SELECT * FROM pedidos WHERE id = $1 FOR UPDATE',
-      [id],
-    );
-    const pedido = rows[0];
+    const pedido = await repo.buscarPedidoParaActualizar(client, id);
     if (!pedido) {
       throw new AppError(404, 'El pedido no existe');
     }
-    if (usuario.rol !== 'admin' && pedido.usuario_id !== usuario.id) {
+    if (usuario.rol !== 'admin' && Number(pedido.usuario_id) !== Number(usuario.id)) {
       throw new AppError(403, 'No tienes permiso para cancelar este pedido');
     }
     if (pedido.estado === 'cancelado') {
       throw new AppError(400, 'El pedido ya se encuentra cancelado');
+    }
+    if (pedido.estado === 'entregado') {
+      throw new AppError(400, 'No se puede cancelar un pedido que ya fue entregado');
     }
     if (usuario.rol !== 'admin' && pedido.estado !== 'pendiente') {
       throw new AppError(
@@ -183,32 +244,16 @@ async function cancelarPedido(rawId, usuario) {
       );
     }
 
-    const { rows: detalles } = await client.query(
-      'SELECT producto_id, cantidad FROM detalle_pedido WHERE pedido_id = $1',
-      [id],
-    );
+    await restaurarStockPedido(client, id);
 
-    for (const d of detalles) {
-      await client.query(
-        'UPDATE productos SET stock = stock + $1 WHERE id = $2',
-        [d.cantidad, d.producto_id],
-      );
-    }
-
-    const cancelado = (
-      await client.query(
-        "UPDATE pedidos SET estado = 'cancelado' WHERE id = $1 RETURNING *",
-        [id],
-      )
-    ).rows[0];
-
+    const cancelado = await repo.actualizarEstadoConClient(client, id, 'cancelado');
     await client.query('COMMIT');
     return {
       mensaje: 'Pedido cancelado correctamente',
-      pedido: cancelado,
+      pedido: normalizarPedido(cancelado),
     };
   } catch (err) {
-    await client.query('ROLLBACK');
+    await rollbackSeguro(client);
     throw err;
   } finally {
     client.release();

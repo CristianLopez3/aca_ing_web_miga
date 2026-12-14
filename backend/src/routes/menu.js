@@ -23,6 +23,14 @@ const ctrl = require('../controllers/menuController');
  *     responses:
  *       200:
  *         description: Objeto JSON cuyas claves son las categorías y valores los arreglos de productos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               additionalProperties:
+ *                 type: array
+ *                 items:
+ *                   $ref: '#/components/schemas/Producto'
  */
 router.get('/', ctrl.obtener);
 

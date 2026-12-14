@@ -2,16 +2,18 @@ const AppError = require('../utils/AppError');
 const repo = require('../repositories/horariosRepository');
 
 const HORA_REGEX = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/;
+const MAX_PG_INT = 2147483647;
 
-function aMinutos(hora) {
-  const [h, m] = String(hora).split(':').map(Number);
-  return h * 60 + m;
+function aSegundos(hora) {
+  const [h, m, s = 0] = String(hora).split(':').map(Number);
+  return h * 3600 + m * 60 + s;
 }
 
 function validarHorario(d = {}) {
+  const data = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
   const errores = [];
-  const aperturaOk = typeof d.hora_apertura === 'string' && HORA_REGEX.test(d.hora_apertura);
-  const cierreOk = typeof d.hora_cierre === 'string' && HORA_REGEX.test(d.hora_cierre);
+  const aperturaOk = typeof data.hora_apertura === 'string' && HORA_REGEX.test(data.hora_apertura);
+  const cierreOk = typeof data.hora_cierre === 'string' && HORA_REGEX.test(data.hora_cierre);
 
   if (!aperturaOk) {
     errores.push('hora_apertura debe tener formato HH:MM');
@@ -19,13 +21,17 @@ function validarHorario(d = {}) {
   if (!cierreOk) {
     errores.push('hora_cierre debe tener formato HH:MM');
   }
-  if (aperturaOk && cierreOk && aMinutos(d.hora_cierre) <= aMinutos(d.hora_apertura)) {
+  if (aperturaOk && cierreOk && aSegundos(data.hora_cierre) <= aSegundos(data.hora_apertura)) {
     errores.push('La hora de cierre debe ser mayor que la hora de apertura');
   }
-  if (!Number.isInteger(d.cupo_por_franja) || d.cupo_por_franja <= 0) {
+  if (
+    !Number.isInteger(data.cupo_por_franja) ||
+    data.cupo_por_franja <= 0 ||
+    data.cupo_por_franja > MAX_PG_INT
+  ) {
     errores.push('cupo_por_franja debe ser un entero mayor a 0');
   }
-  if (d.activo !== undefined && typeof d.activo !== 'boolean') {
+  if (data.activo !== undefined && typeof data.activo !== 'boolean') {
     errores.push('activo debe ser booleano (true o false)');
   }
   return errores;
@@ -33,7 +39,7 @@ function validarHorario(d = {}) {
 
 function parseId(rawId) {
   const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id) || id <= 0 || id > MAX_PG_INT) {
     throw new AppError(400, 'El id del horario debe ser un entero positivo');
   }
   return id;

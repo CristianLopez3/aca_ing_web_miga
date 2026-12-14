@@ -25,12 +25,28 @@ const { verificarToken, soloAdmin } = require('../utils/authBridge');
  *     responses:
  *       201:
  *         description: Pedido creado (total calculado en el servidor)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Pedido'
  *       400:
  *         description: Datos inválidos o stock insuficiente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: Producto no disponible
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.post('/', verificarToken, ctrl.crear);
 
@@ -38,15 +54,25 @@ router.post('/', verificarToken, ctrl.crear);
  * @openapi
  * /api/pedidos:
  *   get:
- *     summary: Lista los pedidos (propios para cliente, todos para admin)
+ *     summary: Lista los pedidos del usuario autenticado
  *     tags: [Pedidos]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Arreglo de pedidos con su detalle
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Pedido'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get('/', verificarToken, ctrl.listar);
 
@@ -67,12 +93,34 @@ router.get('/', verificarToken, ctrl.listar);
  *     responses:
  *       200:
  *         description: Pedido encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Pedido'
+ *       400:
+ *         description: Identificador inválido
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El pedido no existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get('/:id', verificarToken, ctrl.obtener);
 
@@ -80,7 +128,7 @@ router.get('/:id', verificarToken, ctrl.obtener);
  * @openapi
  * /api/pedidos/{id}/estado:
  *   patch:
- *     summary: Cambia el estado de un pedido (solo admin)
+ *     summary: Cambia el estado de un pedido
  *     tags: [Pedidos]
  *     security:
  *       - bearerAuth: []
@@ -104,14 +152,34 @@ router.get('/:id', verificarToken, ctrl.obtener);
  *     responses:
  *       200:
  *         description: Estado actualizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Pedido'
  *       400:
- *         description: Estado inválido
+ *         description: Estado inválido o transición no permitida
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El pedido no existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.patch('/:id/estado', verificarToken, soloAdmin, ctrl.actualizarEstado);
 
@@ -132,14 +200,40 @@ router.patch('/:id/estado', verificarToken, soloAdmin, ctrl.actualizarEstado);
  *     responses:
  *       200:
  *         description: Pedido cancelado y stock devuelto
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 mensaje:
+ *                   type: string
+ *                   example: Pedido cancelado correctamente
+ *                 pedido:
+ *                   $ref: '#/components/schemas/Pedido'
  *       400:
  *         description: No se puede cancelar en el estado actual
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El pedido no existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.delete('/:id', verificarToken, ctrl.cancelar);
 

@@ -24,7 +24,7 @@ router.get('/', ctrl.listar);
  * @openapi
  * /api/horarios/{id}:
  *   put:
- *     summary: Actualiza el horario de un día (solo admin)
+ *     summary: Actualiza el horario de atención de un día
  *     tags: [Horarios]
  *     security:
  *       - bearerAuth: []
@@ -40,7 +40,7 @@ router.get('/', ctrl.listar);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [hora_apertura, hora_cierre, cupo_por_franja, activo]
+ *             required: [hora_apertura, hora_cierre, cupo_por_franja]
  *             properties:
  *               hora_apertura:
  *                 type: string
@@ -53,18 +53,39 @@ router.get('/', ctrl.listar);
  *                 example: 20
  *               activo:
  *                 type: boolean
+ *                 default: true
  *                 example: true
  *     responses:
  *       200:
  *         description: Horario actualizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Horario'
  *       400:
  *         description: Datos inválidos (cierre <= apertura o cupo <= 0)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       401:
  *         description: No autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       403:
- *         description: Acceso prohibido
+ *         description: Permisos insuficientes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
  *         description: El horario no existe
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.put('/:id', verificarToken, soloAdmin, ctrl.actualizar);
 
