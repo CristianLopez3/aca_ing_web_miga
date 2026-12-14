@@ -30,9 +30,9 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 // Cada integrante/módulo agrega únicamente su propia línea de rutas aquí:
 // app.use('/api/auth', require('./routes/auth'));
 app.use('/api/productos', require('./routes/productos'));
-// app.use('/api/menu', require('./routes/menu'));
-// app.use('/api/pedidos', require('./routes/pedidos'));
-// app.use('/api/horarios', require('./routes/horarios'));
+app.use('/api/menu', require('./routes/menu'));
+app.use('/api/pedidos', require('./routes/pedidos'));
+app.use('/api/horarios', require('./routes/horarios'));
 // app.use('/api/reservas', require('./routes/reservas'));
 
 app.use((req, res, next) => next(new AppError(404, 'Ruta no encontrada')));

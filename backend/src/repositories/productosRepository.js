@@ -15,9 +15,10 @@ exports.listarDisponibles = async ({ categoria, q } = {}) => {
   }
 
   if (q) {
-    params.push(`%${q}%`);
+    const qEscapado = String(q).replace(/[\\%_]/g, '\\$&');
+    params.push(`%${qEscapado}%`);
     condiciones.push(
-      `(LOWER(nombre) LIKE LOWER($${params.length}) OR LOWER(COALESCE(descripcion, '')) LIKE LOWER($${params.length}))`,
+      `(LOWER(nombre) LIKE LOWER($${params.length}) ESCAPE '\\' OR LOWER(COALESCE(descripcion, '')) LIKE LOWER($${params.length}) ESCAPE '\\')`,
     );
   }
 
