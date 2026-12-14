@@ -1,7 +1,9 @@
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
 require('dotenv').config();
 
+const swaggerSpec = require('./config/swagger');
 const AppError = require('./utils/AppError');
 const errorHandler = require('./middlewares/errorHandler');
 
@@ -23,9 +25,26 @@ app.use(express.json());
  *     responses:
  *       200:
  *         description: API operativa
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 ok:
+ *                   type: boolean
+ *                   example: true
  */
 app.get('/api/salud', (req, res) => res.json({ ok: true }));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: 'API Panadería Miga Madre — Swagger UI',
+  }),
+);
+app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 
 // Cada integrante/módulo agrega únicamente su propia línea de rutas aquí:
 // app.use('/api/auth', require('./routes/auth'));
