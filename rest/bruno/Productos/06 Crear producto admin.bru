@@ -1,0 +1,43 @@
+﻿meta {
+  name: 06 Crear producto admin
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/productos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+headers {
+  Content-Type: application/json; charset=utf-8
+}
+
+body:json {
+  {
+    "nombre": "Pan de prueba",
+    "descripcion": "Producto de prueba",
+    "precio": 1500,
+    "stock": 20,
+    "categoria": "Panes",
+    "imagen_url": "",
+    "disponible": true
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.id) {
+    bru.setVar("productoId", res.body.id);
+  }
+}
+
+tests {
+  test("status 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
