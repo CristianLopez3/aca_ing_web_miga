@@ -1,0 +1,20 @@
+﻿meta {
+  name: 04 Listar productos
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/productos
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("respuesta es arreglo", function() {
+    expect(res.body).to.be.an("array");
+  });
+}

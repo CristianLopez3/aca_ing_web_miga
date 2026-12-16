@@ -1,0 +1,29 @@
+﻿meta {
+  name: 01 Registro valido
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json; charset=utf-8
+}
+
+body:json {
+  {
+    "nombre": "Cliente Prueba",
+    "correo": "cliente{{$timestamp}}@test.com",
+    "contrasena": "Clave12345"
+  }
+}
+
+tests {
+  test("status 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

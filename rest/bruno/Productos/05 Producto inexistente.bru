@@ -1,0 +1,17 @@
+﻿meta {
+  name: 05 Producto inexistente
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/productos/9999
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
