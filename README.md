@@ -16,7 +16,7 @@ Sitio web full-stack para una panadería de masa madre y café en línea: consul
 | **Caren** | Frontend | `frontend/` | SPA responsiva en React + Vite + Tailwind inspirada en `index.html`, 7 vistas + detalle de producto, modo mock, conexión Axios, validaciones cliente y pruebas `PF-01` a `PF-08`. |
 | **Cristian** | Backend Core, BD y REST | `bd/`, `backend/`, `rest/` | MER (6 tablas), `schema.sql` y `seed.sql` en PostgreSQL, base Express, manejo global de errores, CRUD de productos, menú, pedidos (transacciones), horarios, Swagger `/api-docs` y pruebas unitarias `PA-01` a `PA-03`. |
 | **Leonardo** | Auth, Reservas, CI/CD y Nube AWS | `backend/`, `.github/`, `docs/` | Middlewares JWT/roles *(hito hora 1:30)*, `/auth`, módulo de reservas (hora `America/Bogota`), pruebas integración `PA-04` a `PA-06`, Docker/Compose, GitHub Actions (`ci.yml`, `deploy.yml`), despliegue AWS EC2 + SSM + Budgets y diagramas/costo cero. |
-
+- **Matriz de roles e issues:** [docs/matriz-roles.md](./docs/matriz-roles.md)
 ---
 
 ## Estructura de carpetas
