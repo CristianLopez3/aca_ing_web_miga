@@ -1,0 +1,33 @@
+meta {
+  name: 09 Actualizar producto
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/productos/{{productoId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "nombre": "Pan de prueba",
+    "descripcion": "Producto de prueba",
+    "precio": 1800,
+    "stock": 20,
+    "categoria": "Panes",
+    "imagen_url": "",
+    "disponible": true
+  }
+}
+
+tests {
+  test("devuelve 200 al actualizar", function () {
+    expect(res.status).to.equal(200);
+  });
+}

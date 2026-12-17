@@ -1,0 +1,32 @@
+meta {
+  name: 10 Pedido sin stock
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/pedidos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenCliente}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "producto_id": 1,
+        "cantidad": 9999
+      }
+    ]
+  }
+}
+
+tests {
+  test("devuelve 400 sin stock", function () {
+    expect(res.status).to.equal(400);
+  });
+}
