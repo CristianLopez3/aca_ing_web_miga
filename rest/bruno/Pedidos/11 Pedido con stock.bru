@@ -1,0 +1,32 @@
+meta {
+  name: 11 Pedido con stock
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/pedidos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenCliente}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "producto_id": 1,
+        "cantidad": 2
+      }
+    ]
+  }
+}
+
+tests {
+  test("devuelve 201 con stock", function () {
+    expect(res.status).to.equal(201);
+  });
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 08 Crear producto sin token
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/productos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Pan de prueba",
+    "descripcion": "Producto de prueba",
+    "precio": 1500,
+    "stock": 20,
+    "categoria": "Panes",
+    "imagen_url": "",
+    "disponible": true
+  }
+}
+
+tests {
+  test("devuelve 401 sin token", function () {
+    expect(res.status).to.equal(401);
+  });
+}
