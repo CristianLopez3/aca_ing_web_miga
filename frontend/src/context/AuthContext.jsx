@@ -1,0 +1,58 @@
+
+import { createContext, useContext, useState } from 'react'
+import * as authService from '../services/authService'
+
+const AuthContext = createContext()
+
+export function AuthProvider({ children }) {
+  const [usuario, setUsuario] = useState(() => {
+    const usuarioGuardado = localStorage.getItem('usuario')
+    return usuarioGuardado ? JSON.parse(usuarioGuardado) : null
+  })
+
+  const iniciarSesion = async (datos) => {
+    const respuesta = await authService.iniciarSesion(datos)
+
+    setUsuario(respuesta.usuario)
+    localStorage.setItem('usuario', JSON.stringify(respuesta.usuario))
+
+    return respuesta.usuario
+  }
+
+  const registrarUsuario = async (datos) => {
+    const respuesta = await authService.registrarUsuario(datos)
+
+    setUsuario(respuesta.usuario)
+    localStorage.setItem('usuario', JSON.stringify(respuesta.usuario))
+
+    return respuesta.usuario
+  }
+
+  const cerrarSesion = () => {
+    authService.cerrarSesion()
+    localStorage.removeItem('usuario')
+    setUsuario(null)
+  }
+
+  const estaAutenticado = Boolean(usuario)
+  const esAdmin = usuario?.rol === 'admin'
+
+  return (
+    <AuthContext.Provider
+      value={{
+        usuario,
+        iniciarSesion,
+        registrarUsuario,
+        cerrarSesion,
+        estaAutenticado,
+        esAdmin,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export function useAuth() {
+  return useContext(AuthContext)
+}
