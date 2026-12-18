@@ -30,15 +30,15 @@ export const productosMock = [
 ]
 
 export const usuarioMock = {
-  id: 1,
-  nombre: 'Usuario de prueba',
-  correo: 'usuario@migamadre.com',
+  id: 2,
+  nombre: 'Cliente Demo',
+  correo: 'cliente@panaderia.com',
   rol: 'cliente',
 }
 
 export const administradorMock = {
-  id: 2,
-  nombre: 'Administrador de prueba',
-  correo: 'admin@migamadre.com',
+  id: 1,
+  nombre: 'Administrador',
+  correo: 'admin@panaderia.com',
   rol: 'admin',
 }

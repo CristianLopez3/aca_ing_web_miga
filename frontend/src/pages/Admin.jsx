@@ -6,9 +6,22 @@ import {
   obtenerPedidos,
   actualizarEstadoPedido,
 } from '../services/pedidosService'
-import { obtenerReservas } from '../services/reservasService'
+import {
+  obtenerReservas,
+  actualizarEstadoReserva,
+} from '../services/reservasService'
 import { obtenerHorarios } from '../services/horariosService'
 import Mensaje from '../components/Mensaje'
+
+const DIAS_SEMANA = [
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
+]
 
 function Admin() {
   const [productos, setProductos] = useState([])
@@ -78,10 +91,29 @@ function Admin() {
     }
   }
 
+  const cambiarEstadoReserva = async (id, estado) => {
+    setError('')
+    setMensaje('')
+
+    try {
+      await actualizarEstadoReserva(id, estado)
+
+      setReservas((anteriores) =>
+        anteriores.map((reserva) =>
+          reserva.id === id ? { ...reserva, estado } : reserva
+        )
+      )
+
+      setMensaje('El estado de la reserva se actualizó correctamente.')
+    } catch (error) {
+      setError(error.message || 'No fue posible actualizar la reserva.')
+    }
+  }
+
   const formatoEstado = (estado) => {
     const estados = {
       pendiente: 'Pendiente',
-      en_preparacion: 'En preparación',
+      preparando: 'En preparación',
       entregado: 'Entregado',
       cancelado: 'Cancelado',
       cancelada: 'Cancelada',
@@ -203,7 +235,7 @@ function Admin() {
                           #{pedido.id}
                         </td>
                         <td className="px-4 py-4 text-ink">
-                          {pedido.usuario?.nombre || pedido.cliente?.nombre || pedido.nombre_cliente || 'Cliente'}
+                          {pedido.usuario_nombre || pedido.usuario?.nombre || pedido.cliente?.nombre || pedido.nombre_cliente || 'Cliente'}
                         </td>
                         <td className="px-4 py-4 text-ink">
                           {pedido.total != null
@@ -225,7 +257,7 @@ function Admin() {
                             className="rounded-lg border border-line bg-flour px-3 py-2 text-ink disabled:opacity-50"
                           >
                             <option value="pendiente">Pendiente</option>
-                            <option value="en_preparacion">En preparación</option>
+                            <option value="preparando">En preparación</option>
                             <option value="entregado">Entregado</option>
                             <option value="cancelado">Cancelado</option>
                           </select>
@@ -251,14 +283,16 @@ function Admin() {
               </h2>
 
               <div className="mt-6 overflow-x-auto">
-                <table className="w-full min-w-[550px] text-left text-sm">
+                <table className="w-full min-w-[650px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-soft">
                       <th className="px-4 py-3">Reserva</th>
+                      <th className="px-4 py-3">Cliente</th>
                       <th className="px-4 py-3">Fecha</th>
                       <th className="px-4 py-3">Hora</th>
                       <th className="px-4 py-3">Personas</th>
                       <th className="px-4 py-3">Estado</th>
+                      <th className="px-4 py-3">Actualizar</th>
                     </tr>
                   </thead>
 
@@ -268,6 +302,9 @@ function Admin() {
                         <td className="px-4 py-4 font-bold text-ink">
                           #{reserva.id}
                         </td>
+                        <td className="px-4 py-4 text-ink">
+                          {reserva.usuario_nombre || `Usuario #${reserva.usuario_id}`}
+                        </td>
                         <td className="px-4 py-4 text-ink">{reserva.fecha}</td>
                         <td className="px-4 py-4 text-ink">{reserva.hora}</td>
                         <td className="px-4 py-4 text-ink">
@@ -276,12 +313,24 @@ function Admin() {
                         <td className="px-4 py-4 text-ink">
                           {formatoEstado(reserva.estado)}
                         </td>
+                        <td className="px-4 py-4">
+                          <select
+                            value={reserva.estado || 'pendiente'}
+                            onChange={(e) => cambiarEstadoReserva(reserva.id, e.target.value)}
+                            disabled={reserva.estado === 'cancelada'}
+                            className="rounded-lg border border-line bg-flour px-3 py-2 text-ink disabled:opacity-50"
+                          >
+                            <option value="pendiente" disabled>Pendiente</option>
+                            <option value="confirmada">Confirmada</option>
+                            <option value="cancelada">Cancelada</option>
+                          </select>
+                        </td>
                       </tr>
                     ))}
 
                     {reservas.length === 0 && (
                       <tr>
-                        <td colSpan="5" className="px-4 py-8 text-center text-soft">
+                        <td colSpan="7" className="px-4 py-8 text-center text-soft">
                           Todavía no hay reservas registradas.
                         </td>
                       </tr>
@@ -297,19 +346,33 @@ function Admin() {
               </h2>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {horarios.map((horario) => (
-                  <div
-                    key={horario.id}
-                    className="flex justify-between rounded-xl border border-line bg-flour p-4"
-                  >
-                    <span className="font-semibold text-ink">
-                      {horario.dia}
-                    </span>
-                    <span className="text-soft">
-                      {horario.hora_apertura} - {horario.hora_cierre}
-                    </span>
-                  </div>
-                ))}
+                {horarios.map((horario) => {
+                  const nombreDia = DIAS_SEMANA[horario.dia_semana] || horario.dia || `Día ${horario.dia_semana}`
+                  const cerrado = horario.activo === false
+
+                  return (
+                    <div
+                      key={horario.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-line bg-flour p-4"
+                    >
+                      <div>
+                        <span className="font-semibold text-ink">
+                          {nombreDia}
+                        </span>
+                        {horario.cupo_por_franja != null && (
+                          <p className="text-xs text-soft">
+                            Cupo por franja: {horario.cupo_por_franja} personas
+                          </p>
+                        )}
+                      </div>
+                      <span className={cerrado ? 'font-semibold text-crust' : 'text-soft'}>
+                        {cerrado
+                          ? 'Cerrado'
+                          : `${String(horario.hora_apertura || '').slice(0, 5)} - ${String(horario.hora_cierre || '').slice(0, 5)}`}
+                      </span>
+                    </div>
+                  )
+                })}
 
                 {horarios.length === 0 && (
                   <p className="text-soft">

@@ -52,6 +52,21 @@ export async function crearReserva(datos) {
   return respuesta.data
 }
 
+export async function actualizarEstadoReserva(id, estado) {
+  if (MODO_MOCK) {
+    reservasSimuladas = reservasSimuladas.map((reserva) =>
+      reserva.id === Number(id) ? { ...reserva, estado } : reserva
+    )
+
+    return reservasSimuladas.find(
+      (reserva) => reserva.id === Number(id)
+    )
+  }
+
+  const respuesta = await api.patch(`/reservas/${id}/estado`, { estado })
+  return respuesta.data
+}
+
 export async function cancelarReserva(id) {
   if (MODO_MOCK) {
     reservasSimuladas = reservasSimuladas.map((reserva) =>
