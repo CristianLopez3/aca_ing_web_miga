@@ -20,7 +20,7 @@ function Pedidos() {
   const [pedidoCreado, setPedidoCreado] = useState(null)
 
   const formatoPrecio = (precio) =>
-    precio.toLocaleString('es-CO', {
+    Number(precio).toLocaleString('es-CO', {
       style: 'currency',
       currency: 'COP',
       maximumFractionDigits: 0,

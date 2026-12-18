@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 
 function Navbar() {
-  const [menuAbierto, setMenuAbierto] = useState(false) 
+  const [menuAbierto, setMenuAbierto] = useState(false)
   const { cantidadProductos } = useCart()
+  const { usuario, estaAutenticado, esAdmin, cerrarSesion } = useAuth()
 
   const enlace = ({ isActive }) =>
     `transition hover:text-crust ${
@@ -12,6 +14,11 @@ function Navbar() {
     }`
 
   const cerrarMenu = () => setMenuAbierto(false)
+
+  const handleCerrarSesion = () => {
+    cerrarSesion()
+    cerrarMenu()
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper">
@@ -29,14 +36,32 @@ function Navbar() {
           <NavLink to="/menu" className={enlace}>Menú</NavLink>
           <NavLink to="/reservas" className={enlace}>Reservas</NavLink>
           <NavLink to="/pedidos" className={enlace}>
-  Pedidos
-  {cantidadProductos > 0 && (
-    <span className="ml-2 rounded-full bg-crust px-2 py-1 text-xs text-white">
-      {cantidadProductos}
-    </span>
-  )}
-</NavLink>
-          <NavLink to="/login" className={enlace}>Mi cuenta</NavLink>
+            Pedidos
+            {cantidadProductos > 0 && (
+              <span className="ml-2 rounded-full bg-crust px-2 py-1 text-xs text-white">
+                {cantidadProductos}
+              </span>
+            )}
+          </NavLink>
+          {esAdmin && (
+            <NavLink to="/admin" className={enlace}>Admin</NavLink>
+          )}
+          {estaAutenticado ? (
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-semibold text-soft">
+                {usuario?.nombre}
+              </span>
+              <button
+                type="button"
+                onClick={handleCerrarSesion}
+                className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-crust hover:text-crust"
+              >
+                Salir
+              </button>
+            </div>
+          ) : (
+            <NavLink to="/login" className={enlace}>Mi cuenta</NavLink>
+          )}
         </nav>
 
         <button
@@ -56,7 +81,25 @@ function Navbar() {
           <NavLink to="/menu" onClick={cerrarMenu} className={enlace}>Menú</NavLink>
           <NavLink to="/reservas" onClick={cerrarMenu} className={enlace}>Reservas</NavLink>
           <NavLink to="/pedidos" onClick={cerrarMenu} className={enlace}>Pedidos</NavLink>
-          <NavLink to="/login" onClick={cerrarMenu} className={enlace}>Mi cuenta</NavLink>
+          {esAdmin && (
+            <NavLink to="/admin" onClick={cerrarMenu} className={enlace}>Admin</NavLink>
+          )}
+          {estaAutenticado ? (
+            <div className="flex items-center justify-between border-t border-line pt-3">
+              <span className="text-xs font-semibold text-soft">
+                {usuario?.nombre}
+              </span>
+              <button
+                type="button"
+                onClick={handleCerrarSesion}
+                className="rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink"
+              >
+                Salir
+              </button>
+            </div>
+          ) : (
+            <NavLink to="/login" onClick={cerrarMenu} className={enlace}>Mi cuenta</NavLink>
+          )}
         </nav>
       )}
     </header>

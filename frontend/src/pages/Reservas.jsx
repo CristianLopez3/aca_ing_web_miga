@@ -80,6 +80,8 @@ function Reservas() {
       setExito('¡Tu reserva fue registrada correctamente!')
       setHora('')
       setNotas('')
+      const disponibles = await obtenerDisponibilidad(fecha)
+      setHorarios(disponibles)
     } catch (error) {
       setError(error.message || 'No fue posible registrar la reserva.')
     } finally {
